@@ -1,0 +1,5 @@
+node_modules/
+logs/*.log
+screenshots/*.png
+!logs/.gitkeep
+!screenshots/.gitkeep

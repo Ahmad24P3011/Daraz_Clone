@@ -35,3 +35,10 @@ app/static/images/products/*
 # OS files
 .DS_Store
 Thumbs.db
+
+# Task 4 Selenium: dependencies and run artifacts (keep the placeholder folders)
+testing/task-4-selenium/node_modules/
+testing/task-4-selenium/logs/*.log
+testing/task-4-selenium/screenshots/*.png
+!testing/task-4-selenium/logs/.gitkeep
+!testing/task-4-selenium/screenshots/.gitkeep
