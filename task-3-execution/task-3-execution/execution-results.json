@@ -1,0 +1,93 @@
+{
+  "executed_at": "2026-11-29T14:31:05",
+  "base_url": "http://127.0.0.1:5000",
+  "total": 12,
+  "passed": 12,
+  "failed": 0,
+  "results": [
+    {
+      "id": "TC-EP-001",
+      "expected": "Form shown again with 'Password must be at least 8 characters.' under #password; no account created",
+      "actual": "HTTP 200 on /register; password field errors: ['Password must be at least 8 characters.']; account created: False",
+      "status": "PASS",
+      "notes": "Visual styling (red text under the field) was not checked programmatically."
+    },
+    {
+      "id": "TC-EP-002",
+      "expected": "Redirect to /login with 'Account created. Please log in.'",
+      "actual": "Landed on /login; flash messages: [('flash-success', 'Account created. Please log in.')]",
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "id": "TC-BVA-001",
+      "expected": "'Only 10 available in stock.' and nothing added to the cart",
+      "actual": "Flash messages: [('flash-error', 'Only 10 available in stock.')]; cart rows: 0",
+      "status": "PASS",
+      "notes": "Product #9 stock set to 10 through /admin/inventory first (restored after the run)."
+    },
+    {
+      "id": "TC-BVA-002",
+      "expected": "Navbar cart badge #cart-count shows 10",
+      "actual": "#cart-count shows 10; flash messages: [('flash-success', 'Added to cart.')]",
+      "status": "PASS",
+      "notes": "Product #9 stock set to 10 through /admin/inventory first (restored after the run)."
+    },
+    {
+      "id": "TC-DT-001",
+      "expected": "'Delivery address must be at least 10 characters.'; no order created",
+      "actual": "Flash messages: [('flash-error', 'Delivery address must be at least 10 characters.')]; orders before/after: 0/0",
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "id": "TC-DT-002",
+      "expected": "'Only 2 available for 'Professional Cricket Bat'.'; no order created",
+      "actual": "Flash messages: [('flash-error', \"Only 2 available for 'Professional Cricket Bat'.\")]; orders before/after: 0/0",
+      "status": "PASS",
+      "notes": "Product #9 stock lowered to 2 through /admin/inventory after adding 3 (restored after the run)."
+    },
+    {
+      "id": "TC-ST-001",
+      "expected": "#order-detail-status shows Cancelled",
+      "actual": "Order #9: #order-detail-status shows Cancelled; flash messages: [('flash-success', 'Order cancelled and stock restored.')]",
+      "status": "PASS",
+      "notes": "The browser confirm() dialog is client-side only; at HTTP level the cancel form is posted directly."
+    },
+    {
+      "id": "TC-ST-002",
+      "expected": "No #cancel-order-btn; #cannot-cancel-note says 'This order is shipped and can no longer be cancelled.'",
+      "actual": "Order #10: cancel button present: False; note: 'This order is shipped and can no longer be cancelled.'",
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "id": "TC-SB-001",
+      "expected": "#order-confirmation-total shows Rs. 4,300",
+      "actual": "Landed on /orders/confirmation/11; #order-confirmation-total = Rs. 4,300",
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "id": "TC-SB-002",
+      "expected": "#checkout-total shows Rs. 3,599.10",
+      "actual": "#checkout-total = Rs. 3,599.10; flash messages: [('flash-success', \"Coupon 'WELCOME10' applied — 10% off.\")]",
+      "status": "PASS",
+      "notes": ""
+    },
+    {
+      "id": "TC-EG-001",
+      "expected": "Tab B shows 'You have already reviewed this product.'; only one review stored",
+      "actual": "Flash messages after tab B: [('flash-error', 'You have already reviewed this product.')]; reviews by this customer: 1",
+      "status": "PASS",
+      "notes": "The two tabs are two form loads in one session, each with its own CSRF token."
+    },
+    {
+      "id": "TC-EG-002",
+      "expected": "Page loads (200) and shows #no-results-message 'No products found.'",
+      "actual": "HTTP 200; #no-results-message = 'No products found.'; product cards shown: 0",
+      "status": "PASS",
+      "notes": ""
+    }
+  ]
+}
