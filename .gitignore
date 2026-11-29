@@ -23,6 +23,9 @@ instance/
 # Build / packaging
 build/
 dist/
+# Allow JMeter HTML report dist folders (Bootstrap/jQuery assets)
+!testing/task-6-jmeter/results/**/dist/
+!testing/task-6-jmeter/results/**/dist/**
 *.egg-info/
 
 # Uploaded product images (admin uploads) — keep the folder, ignore its files
