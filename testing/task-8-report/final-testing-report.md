@@ -12,7 +12,7 @@
 | Person C, QA + Performance Lead | Muhammad Abdullah | 24P-3067 |
 
 **Repository:** https://github.com/Ahmad24P3011/Daraz_Clone  
-**Submission date:** *fill in*
+**Submission date:** 29-11-2026
 
 ## Executive Summary
 
