@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}My Wishlist — Daraz Clone{% endblock %}
+
+{% block content %}
+<h1 class="page-heading">My Wishlist</h1>
+
+{% if not items %}
+    <div id="empty-wishlist-message" class="empty-state">
+        <p>Your wishlist is empty.</p>
+        <a class="btn-primary" href="{{ url_for('main.products') }}">Browse products</a>
+    </div>
+{% else %}
+    <div class="wishlist-grid" id="wishlist-grid">
+        {% for item in items %}
+        <article class="wishlist-item" data-wishlist-id="{{ item.wishlist_id }}">
+            <a class="wishlist-item-link" href="{{ url_for('main.product_detail', product_id=item.product_id) }}">
+                <div class="wishlist-item-image">
+                    <img src="{{ item.product_image }}" alt="{{ item.product_name }}">
+                </div>
+                <h3 class="wishlist-item-name">{{ item.product_name }}</h3>
+            </a>
+
+            <!-- Effective price, with the original crossed out when discounted -->
+            <div class="wishlist-item-price">
+                <span class="wishlist-item-unit-price">{{ item.unit_price|pkr }}</span>
+                {% if item.unit_price < item.original_price %}
+                    <span class="wishlist-item-original strikethrough">{{ item.original_price|pkr }}</span>
+                {% endif %}
+            </div>
+
+            {% if item.stock > 0 %}
+                <p class="wishlist-item-stock in-stock">In stock</p>
+            {% else %}
+                <p class="wishlist-item-stock out-of-stock">Out of Stock</p>
+            {% endif %}
+
+            <div class="wishlist-item-actions">
+                <form method="POST" action="{{ url_for('cart.wishlist_move_to_cart', wishlist_id=item.wishlist_id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="wishlist-move-to-cart btn-primary" type="submit"
+                            {% if item.stock == 0 %}disabled{% endif %}>Move to Cart</button>
+                </form>
+                <form method="POST" action="{{ url_for('cart.wishlist_remove', wishlist_id=item.wishlist_id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="wishlist-remove" type="submit">Remove</button>
+                </form>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}

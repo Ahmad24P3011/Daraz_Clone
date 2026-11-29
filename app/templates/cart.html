@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}My Cart — Daraz Clone{% endblock %}
+
+{% block content %}
+<h1 class="page-heading">My Cart</h1>
+
+{% if not items %}
+    <!-- Empty state: no table, no totals, no checkout button -->
+    <div id="empty-cart-message" class="empty-state">
+        <p>Your cart is empty.</p>
+        <a id="continue-shopping-link" class="btn-primary" href="{{ url_for('main.products') }}">Continue shopping</a>
+    </div>
+{% else %}
+    <!-- Every price and total below is calculated in app.py (get_user_cart and
+         calculate_cart_totals). The browser only sends the new quantity. -->
+    <table id="cart-table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Total</th>
+                <th><span class="visually-hidden">Remove</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr class="cart-item" data-cart-item-id="{{ item.cart_item_id }}">
+                <!-- data-label is shown as a cell label on small screens (CSS ::before) -->
+                <td data-label="Product">
+                    <a class="cart-item-product" href="{{ url_for('main.product_detail', product_id=item.product_id) }}">
+                        <div class="cart-item-image">
+                            <img src="{{ item.product_image }}" alt="{{ item.product_name }}">
+                        </div>
+                        <span class="cart-item-name">{{ item.product_name }}</span>
+                    </a>
+                </td>
+                <td data-label="Price">
+                    <span class="cart-item-price">{{ item.unit_price|pkr }}</span>
+                </td>
+                <td data-label="Quantity">
+                    <!-- Both buttons submit this form; the clicked button's
+                         value becomes the new quantity. -->
+                    <form class="cart-qty-form" method="POST"
+                          action="{{ url_for('cart.cart_update', cart_item_id=item.cart_item_id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="cart-item-decrease" type="submit" name="quantity"
+                                value="{{ item.quantity - 1 }}" aria-label="Decrease quantity"
+                                {% if item.quantity <= 1 %}disabled{% endif %}>&minus;</button>
+                        <span class="cart-item-quantity">{{ item.quantity }}</span>
+                        <button class="cart-item-increase" type="submit" name="quantity"
+                                value="{{ item.quantity + 1 }}" aria-label="Increase quantity"
+                                {% if item.quantity >= item.available_stock %}disabled{% endif %}>+</button>
+                    </form>
+                </td>
+                <td data-label="Total">
+                    <span class="cart-item-line-total">{{ item.line_total|pkr }}</span>
+                </td>
+                <td data-label="">
+                    <form method="POST" action="{{ url_for('cart.cart_remove', cart_item_id=item.cart_item_id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="cart-item-remove" type="submit">Remove</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Order summary -->
+    <div class="cart-summary" id="cart-summary">
+        <p>Subtotal: <span id="cart-subtotal">{{ totals.subtotal|pkr }}</span></p>
+        <p class="cart-summary-total"><strong>Total: <span id="cart-total">{{ totals.total|pkr }}</span></strong></p>
+        <a id="checkout-btn" class="btn-primary" href="/checkout">Proceed to Checkout</a>
+        <a id="continue-shopping-link" class="cart-continue-link" href="{{ url_for('main.products') }}">Continue shopping</a>
+    </div>
+{% endif %}
+{% endblock %}

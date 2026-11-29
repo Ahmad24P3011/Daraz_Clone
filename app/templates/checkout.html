@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout — Daraz Clone{% endblock %}
+
+{% block content %}
+<h1 class="page-heading">Checkout</h1>
+
+<div class="checkout-layout">
+
+    <!-- ===================== LEFT: delivery details ===================== -->
+    <section class="checkout-details">
+        <h2>Delivery details</h2>
+
+        <!-- novalidate: the address rules are checked by validate_order() on
+             the server, so its error messages are always what you see. -->
+        <form id="checkout-form" method="POST" action="{{ url_for('orders.checkout') }}" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="checkout-address">Delivery Address</label>
+                <textarea id="checkout-address" name="delivery_address" rows="4"
+                          required minlength="10">{{ request.form.get('delivery_address', '') }}</textarea>
+                <p class="form-help">Minimum 10 characters. Cash on Delivery is the only available payment method.</p>
+            </div>
+
+            <!-- Payment: display only, there is nothing to choose -->
+            <div class="payment-method" id="payment-method">
+                <span class="payment-label">Payment</span>
+                <span class="payment-value">Cash on Delivery</span>
+            </div>
+
+            <div class="checkout-actions">
+                <button id="place-order-btn" type="submit" class="btn-primary">Place Order</button>
+                <a id="checkout-cancel-link" href="{{ url_for('cart.cart') }}">Back to cart</a>
+            </div>
+        </form>
+    </section>
+
+    <!-- ===================== RIGHT: order summary ===================== -->
+    <aside id="checkout-summary">
+        <h2>Order summary</h2>
+        <ul class="checkout-items">
+            {% for item in items %}
+            <li class="checkout-item" data-product-id="{{ item.product_id }}">
+                <div class="checkout-item-image">
+                    <img src="{{ item.product_image }}" alt="{{ item.product_name }}">
+                </div>
+                <div class="checkout-item-info">
+                    <span class="checkout-item-name">{{ item.product_name }}</span>
+                    <span class="checkout-item-qty">Qty: {{ item.quantity }}</span>
+                </div>
+                <span class="checkout-item-total">{{ item.line_total|pkr }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+
+        <!-- Coupon (Stage 6). These forms are outside #checkout-form (no nested
+             forms). The applied code is kept in the session on the server and
+             checked again when the order is placed. -->
+        <div id="coupon-area">
+            {% if applied_coupon %}
+                <p id="coupon-applied-message">
+                    Coupon <strong>{{ applied_coupon.code }}</strong> applied — {{ applied_coupon.discount_percentage }}% off.
+                </p>
+                <form id="remove-coupon-form" method="POST" action="{{ url_for('orders.checkout_remove_coupon') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button id="remove-coupon-btn" type="submit" class="btn-secondary btn-small">Remove Coupon</button>
+                </form>
+            {% else %}
+                <form id="coupon-form" method="POST" action="{{ url_for('orders.checkout_apply_coupon') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <label for="coupon-code-input">Have a coupon?</label>
+                    <div class="coupon-input-row">
+                        <input id="coupon-code-input" name="coupon_code" type="text" placeholder="Enter code" autocomplete="off" maxlength="50" required>
+                        <button id="apply-coupon-btn" type="submit" class="btn-secondary btn-small">Apply</button>
+                    </div>
+                </form>
+            {% endif %}
+        </div>
+
+        <p class="checkout-subtotal-row">Subtotal: <span id="checkout-subtotal">{{ totals.subtotal|pkr }}</span></p>
+        {% if totals.discount > 0 %}
+            <p id="coupon-discount-line">
+                Discount ({{ totals.discount_percentage }}%):
+                <span id="checkout-discount">&minus; {{ totals.discount|pkr }}</span>
+            </p>
+        {% endif %}
+        <p class="checkout-total-row"><strong>Total: <span id="checkout-total">{{ totals.total|pkr }}</span></strong></p>
+    </aside>
+</div>
+{% endblock %}

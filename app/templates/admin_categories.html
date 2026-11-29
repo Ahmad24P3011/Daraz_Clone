@@ -1,0 +1,66 @@
+{% extends "admin_base.html" %}
+
+{% block admin_title %}Categories{% endblock %}
+
+{% block admin_content %}
+<h1 class="admin-heading">Categories</h1>
+
+<!-- Add a category -->
+<div class="admin-card">
+    <form id="admin-category-form" class="admin-inline-form" method="POST" action="{{ url_for('admin.admin_categories') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="admin-category-name">New category</label>
+        <input id="admin-category-name" name="name" type="text" maxlength="100" placeholder="e.g. Toys" required>
+        <button id="admin-category-save-btn" type="submit" class="btn-primary btn-small">Add Category</button>
+    </form>
+</div>
+
+<div class="admin-table-wrap">
+<table id="admin-categories-table" class="admin-table">
+    <thead>
+        <tr><th>ID</th><th>Name</th><th class="num">Products</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+        {% for category in categories %}
+        <tr class="admin-category-row" data-category-id="{{ category.id }}">
+            <td data-label="ID">{{ category.id }}</td>
+
+            {% if category.id == editing_id %}
+                {# Inline edit mode for this one row #}
+                <td data-label="Name" colspan="3">
+                    <form class="admin-category-update-form admin-inline-form" method="POST"
+                          action="{{ url_for('admin.admin_category_edit', category_id=category.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <label for="admin-category-edit-name" class="visually-hidden">Category name</label>
+                        <input id="admin-category-edit-name" name="name" type="text" maxlength="100"
+                               value="{{ request.form.get('name', category.name) }}" required>
+                        <button id="admin-category-update-btn" type="submit" class="btn-primary btn-small">Save</button>
+                        <a id="admin-category-cancel-link" class="btn-secondary btn-small" href="{{ url_for('admin.admin_categories') }}">Cancel</a>
+                    </form>
+                </td>
+            {% else %}
+                <td data-label="Name">
+                    <a href="{{ url_for('main.products', category=category.id) }}">{{ category.name }}</a>
+                </td>
+                <td data-label="Products" class="num">{{ category.product_count }}</td>
+                <td data-label="Actions">
+                    <div class="admin-actions">
+                        <a class="admin-category-edit-link btn-secondary btn-small"
+                           href="{{ url_for('admin.admin_category_edit', category_id=category.id) }}">Edit</a>
+                        <form class="admin-category-delete-form" method="POST"
+                              action="{{ url_for('admin.admin_category_delete', category_id=category.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="admin-category-delete-btn btn-danger btn-small" type="submit"
+                                    onclick="return confirm('Delete this category?');">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            {% endif %}
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="admin-empty">No categories yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

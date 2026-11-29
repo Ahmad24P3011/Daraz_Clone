@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_form_helpers.html" import render_field %}
+
+{% block title %}Edit Profile — Daraz Clone{% endblock %}
+
+{% block content %}
+<div class="auth-form">
+    <h1>Edit Profile</h1>
+
+    <form id="profile-form" method="POST" action="{{ url_for('auth.profile_edit') }}" novalidate>
+        {{ form.hidden_tag() }}  {# hidden CSRF token #}
+
+        {{ render_field(form.username, "profile-username") }}
+        {{ render_field(form.email, "profile-email") }}
+
+        <div class="form-buttons">
+            {{ form.submit(id="profile-update-submit", class="btn-primary") }}
+            <a href="{{ url_for('auth.profile') }}" id="profile-cancel-link" class="btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

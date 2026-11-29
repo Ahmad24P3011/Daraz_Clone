@@ -1,0 +1,82 @@
+{% extends "admin_base.html" %}
+
+{% block admin_title %}Inventory{% endblock %}
+
+{% block admin_content %}
+<h1 class="admin-heading">Inventory</h1>
+
+<!-- ===================== LOW STOCK ===================== -->
+<section id="admin-inventory-low-stock-section" class="admin-card">
+    <h2>Low Stock (&le; {{ threshold }})</h2>
+    {% if not low_stock %}
+        <p id="no-low-stock" class="admin-empty">No low-stock products.</p>
+    {% else %}
+        <table class="admin-table admin-low-stock-table">
+            <thead><tr><th>ID</th><th>Product</th><th>Category</th><th class="num">Stock</th></tr></thead>
+            <tbody>
+                {% for p in low_stock %}
+                <tr class="low-stock-row" data-product-id="{{ p.id }}">
+                    <td data-label="ID">{{ p.id }}</td>
+                    <td data-label="Product">{{ p.name }}</td>
+                    <td data-label="Category">{{ p.category_name or '—' }}</td>
+                    <td data-label="Stock" class="num">{{ p.stock }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</section>
+
+<!-- ===================== OUT OF STOCK ===================== -->
+<section id="admin-inventory-out-of-stock-section" class="admin-card">
+    <h2>Out of Stock</h2>
+    {% if not out_of_stock %}
+        <p id="no-out-of-stock" class="admin-empty">No out-of-stock products.</p>
+    {% else %}
+        <table class="admin-table admin-out-of-stock-table">
+            <thead><tr><th>ID</th><th>Product</th><th>Category</th><th class="num">Stock</th></tr></thead>
+            <tbody>
+                {% for p in out_of_stock %}
+                <tr class="out-of-stock-row" data-product-id="{{ p.id }}">
+                    <td data-label="ID">{{ p.id }}</td>
+                    <td data-label="Product">{{ p.name }}</td>
+                    <td data-label="Category">{{ p.category_name or '—' }}</td>
+                    <td data-label="Stock" class="num">0</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</section>
+
+<!-- ===================== ALL PRODUCTS (editable stock) ===================== -->
+<section id="admin-inventory-all-section" class="admin-card">
+    <h2>All products <span class="admin-count">(lowest stock first)</span></h2>
+    <div class="admin-table-wrap">
+    <table id="admin-inventory-table" class="admin-table">
+        <thead><tr><th>ID</th><th>Product</th><th>Category</th><th class="num">Current</th><th>Set stock</th></tr></thead>
+        <tbody>
+            {% for p in products %}
+            <tr class="admin-inventory-row {{ 'out-of-stock-row' if p.stock == 0 else ('low-stock-row' if p.stock <= threshold) }}"
+                data-product-id="{{ p.id }}">
+                <td data-label="ID">{{ p.id }}</td>
+                <td data-label="Product">{{ p.name }}</td>
+                <td data-label="Category">{{ p.category_name or '—' }}</td>
+                <td data-label="Current" class="num">{{ p.stock }}</td>
+                <td data-label="Set stock">
+                    <form class="admin-stock-update-form" method="POST"
+                          action="{{ url_for('admin.admin_inventory_update', product_id=p.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <label class="visually-hidden" for="admin-stock-input-{{ p.id }}">Stock for {{ p.name }}</label>
+                        <input class="admin-stock-input" id="admin-stock-input-{{ p.id }}" name="stock"
+                               type="number" min="0" max="1000000" step="1" value="{{ p.stock }}" required>
+                        <button class="admin-stock-update-btn btn-primary btn-small" type="submit">Update</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</section>
+{% endblock %}

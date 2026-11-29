@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Daraz Clone — Online Shopping{% endblock %}</title>
+    <!-- Stylesheets, in cascade order: base (variables + reset) first, then layout, then the domain files -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/catalog.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/commerce.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/account.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+
+    <!-- ===================== TOP NAVIGATION ===================== -->
+    <header id="main-nav">
+        <div class="nav-inner container">
+
+            <!-- Logo: plain styled text, no real Daraz branding -->
+            <a href="/" id="site-logo">Daraz Clone</a>
+
+            <!-- Mobile menu toggle (only visible at 640px and below). script.js adds
+                 .mobile-menu-open to #main-nav, which reveals .nav-links as a vertical list.
+                 The three spans are drawn as the hamburger lines in layout.css. -->
+            <button id="mobile-menu-toggle" aria-label="Toggle navigation menu"
+                    aria-expanded="false" type="button">
+                <span></span><span></span><span></span>
+            </button>
+
+            <!-- Search bar: a plain GET form that opens /products?q=... -->
+            <form id="search-form" class="search-form" action="{{ url_for('main.products') }}" method="GET" role="search">
+                <input type="text" id="search-input" name="q" placeholder="Search in Daraz Clone" aria-label="Search products"
+                       value="{{ request.args.get('q', '') if request.endpoint == 'main.products' else '' }}">
+                <button type="submit" id="search-btn">Search</button>
+            </form>
+
+            <!-- Account links + cart -->
+            <nav class="nav-links" aria-label="Account">
+                {% if current_user.is_authenticated %}
+                    <!-- Logged-in visitor -->
+                    <span id="user-greeting">Hi, {{ current_user.username }}</span>
+                    {% if current_user.role == 'admin' %}
+                        <a id="admin-link" href="{{ url_for('admin.admin_overview') }}">Admin</a>
+                    {% endif %}
+                    <a href="{{ url_for('dashboard.dashboard') }}" id="dashboard-link">Dashboard</a>
+                    <a href="{{ url_for('auth.profile') }}" id="profile-link">Profile</a>
+                    <a href="{{ url_for('orders.orders') }}" id="orders-link">My Orders</a>
+                    <a href="{{ url_for('cart.wishlist') }}" id="wishlist-link">Wishlist</a>
+                    <a href="{{ url_for('auth.logout') }}" id="logout-link">Logout</a>
+                {% else %}
+                    <!-- Anonymous visitor -->
+                    <a href="{{ url_for('auth.login') }}" id="login-link">Login</a>
+                    <a href="{{ url_for('auth.register') }}" id="register-link">Sign Up</a>
+                {% endif %}
+                <!-- cart_count comes from the context processor in app.py.
+                     When it is 0 the badge is hidden with CSS but stays in the
+                     page, so Selenium can always find #cart-count. -->
+                <a href="{{ url_for('cart.cart') }}" id="cart-icon" aria-label="Shopping cart ({{ cart_count }} items)">
+                    <span class="cart-symbol" aria-hidden="true">&#128722;</span>
+                    <span id="cart-count" class="{{ 'badge-hidden' if cart_count == 0 else '' }}">{{ cart_count }}</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ===================== CATEGORY STRIP ===================== -->
+    <nav id="category-nav" aria-label="Categories">
+        <div class="container category-inner">
+            {# all_categories comes from the context processor in app.py #}
+            {% for category in all_categories %}
+                <a href="{{ url_for('main.products', category=category.id) }}"
+                   id="cat-{{ category.name|lower|replace(' ', '-') }}">{{ category.name }}</a>
+            {% endfor %}
+        </div>
+    </nav>
+
+    <!-- ===================== MAIN CONTENT ===================== -->
+    <main class="container main-content">
+
+        <!-- Flash messages: shown at the top of every page.
+             category "success" -> green, "error" -> red. They stay on screen
+             (no auto-hide) so Selenium can reliably find them. -->
+        <div id="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="flash {% if category == 'success' %}flash-success{% else %}flash-error{% endif %}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+        </div>
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ===================== FOOTER ===================== -->
+    <footer id="site-footer">
+        <div class="container footer-columns">
+            {# Info pages come from PAGES in app/pages.py (url: /pages/<slug>) #}
+            <div class="footer-col">
+                <h4>About</h4>
+                <a id="footer-about-link" href="{{ url_for('pages.page', slug='about') }}">About Us</a>
+                <a id="footer-careers-link" href="{{ url_for('pages.page', slug='careers') }}">Careers</a>
+                <a id="footer-blog-link" href="{{ url_for('pages.page', slug='blog') }}">Blog</a>
+                <a id="footer-sell-link" href="{{ url_for('pages.page', slug='sell-with-us') }}">Sell With Us</a>
+            </div>
+            <div class="footer-col">
+                <h4>Help</h4>
+                <a id="footer-help-center-link" href="{{ url_for('pages.page', slug='help-center') }}">Help Center</a>
+                <a id="footer-how-to-buy-link" href="{{ url_for('pages.page', slug='how-to-buy') }}">How to Buy</a>
+                <a id="footer-track-order-link" href="{{ url_for('orders.orders') }}">Track Your Order</a>
+                <a id="footer-returns-link" href="{{ url_for('pages.page', slug='returns-and-refunds') }}">Returns &amp; Refunds</a>
+            </div>
+            <div class="footer-col">
+                <h4>Policies</h4>
+                <a id="footer-privacy-link" href="{{ url_for('pages.page', slug='privacy-policy') }}">Privacy Policy</a>
+                <a id="footer-terms-link" href="{{ url_for('pages.page', slug='terms-and-conditions') }}">Terms &amp; Conditions</a>
+                <a id="footer-shipping-link" href="{{ url_for('pages.page', slug='shipping-policy') }}">Shipping Policy</a>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <a id="footer-support-link" href="{{ url_for('pages.page', slug='customer-support') }}">Customer Support</a>
+                <a id="footer-email-link" href="{{ url_for('pages.page', slug='customer-support') }}">Email Us</a>
+                <a id="footer-call-link" href="tel:03000000000">Call: 0300-0000000</a>
+            </div>
+        </div>
+        <p class="copyright">&copy; 2026 Daraz Clone. Educational project — not affiliated with Daraz.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

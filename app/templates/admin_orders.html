@@ -1,0 +1,50 @@
+{% extends "admin_base.html" %}
+{% from "_macros.html" import admin_pagination %}
+
+{% block admin_title %}Orders{% endblock %}
+
+{% block admin_content %}
+<h1 class="admin-heading">Orders <span class="admin-count">({{ total_count }})</span></h1>
+
+<!-- Status filter: plain GET form -> /admin/orders?status=Pending -->
+<form id="admin-orders-filter-form" class="admin-card admin-inline-form" method="GET" action="{{ url_for('admin.admin_orders') }}">
+    <label for="admin-orders-status-filter">Status</label>
+    <select id="admin-orders-status-filter" name="status">
+        <option value="">All</option>
+        {% for s in statuses %}
+            <option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+    </select>
+    <button id="admin-orders-filter-btn" type="submit" class="btn-primary btn-small">Apply</button>
+</form>
+
+<div class="admin-table-wrap">
+<table id="admin-orders-table" class="admin-table">
+    <thead>
+        <tr>
+            <th>Order ID</th><th>Customer</th><th>Date</th><th class="num">Items</th>
+            <th class="num">Total</th><th>Status</th><th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for order in orders %}
+        <tr class="admin-order-row" data-order-id="{{ order.id }}">
+            <td data-label="Order">#{{ order.id }}</td>
+            <td data-label="Customer">
+                <a href="{{ url_for('admin.admin_customer_detail', user_id=order.user_id) }}">{{ order.username }}</a>
+            </td>
+            <td data-label="Date">{{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+            <td data-label="Items" class="num">{{ order.item_count }}</td>
+            <td data-label="Total" class="num">{{ order.total_amount|pkr }}</td>
+            <td data-label="Status"><span class="order-status status-{{ order.status|lower }}">{{ order.status }}</span></td>
+            <td data-label=""><a class="admin-order-view-link" href="{{ url_for('admin.admin_order_detail', order_id=order.id) }}">View</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="admin-empty" id="admin-no-orders">No orders{{ ' with status ' ~ status if status }}.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+{{ admin_pagination('admin.admin_orders', page, total_pages, page_window, {'status': status or None}) }}
+{% endblock %}

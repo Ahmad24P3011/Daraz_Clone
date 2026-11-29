@@ -1,0 +1,32 @@
+{% extends "admin_base.html" %}
+{% from "_macros.html" import admin_pagination %}
+
+{% block admin_title %}Customers{% endblock %}
+
+{% block admin_content %}
+<h1 class="admin-heading">Customers <span class="admin-count">({{ total_count }})</span></h1>
+
+<div class="admin-table-wrap">
+<table id="admin-customers-table" class="admin-table">
+    <thead>
+        <tr><th>ID</th><th>Username</th><th>Email</th><th>Member Since</th><th class="num">Orders</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+        {% for user in customers %}
+        <tr class="admin-customer-row" data-user-id="{{ user.id }}">
+            <td data-label="ID">{{ user.id }}</td>
+            <td data-label="Username">{{ user.username }}</td>
+            <td data-label="Email">{{ user.email }}</td>
+            <td data-label="Member since">{{ user.created_at.strftime('%d %b %Y') }}</td>
+            <td data-label="Orders" class="num">{{ user.order_count }}</td>
+            <td data-label=""><a class="admin-customer-view-link" href="{{ url_for('admin.admin_customer_detail', user_id=user.id) }}">View</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="admin-empty" id="admin-no-customers">No customers yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+{{ admin_pagination('admin.admin_customers', page, total_pages, page_window) }}
+{% endblock %}

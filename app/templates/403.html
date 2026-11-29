@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Access denied — Daraz Clone{% endblock %}
+
+{% block content %}
+<section class="error-page" id="error-page-403">
+    <p class="error-code" aria-hidden="true">403</p>
+    <h1>403 — Access denied</h1>
+    <p>You don't have permission to view this page.</p>
+    <div class="error-actions">
+        <a id="error-back-home-link" class="btn-primary" href="/">Back to home</a>
+    </div>
+</section>
+{% endblock %}

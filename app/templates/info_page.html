@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{# One template for every footer information page. The text comes from
+   PAGES in app/pages.py. #}
+
+{% block title %}{{ page.title }} — Daraz Clone{% endblock %}
+
+{% block content %}
+<article id="info-page" class="info-page" data-page="{{ slug }}">
+    <h1 id="info-page-title">{{ page.title }}</h1>
+    <p class="info-page-intro">{{ page.intro }}</p>
+
+    {% for heading, paragraphs in page.sections %}
+    <section class="info-page-section">
+        <h2>{{ heading }}</h2>
+        {% for paragraph in paragraphs %}
+            <p>{{ paragraph }}</p>
+        {% endfor %}
+    </section>
+    {% endfor %}
+
+    <a id="info-page-home-link" class="btn-secondary" href="{{ url_for('main.index') }}">&larr; Back to shopping</a>
+</article>
+{% endblock %}

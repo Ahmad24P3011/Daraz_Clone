@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmed — Daraz Clone{% endblock %}
+
+{% block content %}
+<section id="order-confirmation">
+    <div class="confirmation-check" aria-hidden="true">&#10003;</div>
+    <h1>Thank you for your order!</h1>
+
+    <div class="confirmation-details">
+        <p>Order ID: <strong id="order-confirmation-id">{{ order.id }}</strong></p>
+        <p>Total: <strong id="order-confirmation-total">{{ order.total_amount|pkr }}</strong></p>
+        <p>Items: <strong id="order-confirmation-items">{{ order.item_count }}</strong></p>
+        <p>Deliver to: <strong id="order-confirmation-address">{{ order.delivery_address }}</strong></p>
+        <p>Payment Method: Cash on Delivery</p>
+    </div>
+
+    <p class="confirmation-note">We'll start processing your order right away. You can track its status under "My Orders".</p>
+
+    <div class="confirmation-links">
+        <a id="view-order-link" class="btn-primary" href="{{ url_for('orders.order_detail', order_id=order.id) }}">View Order</a>
+        <a id="continue-shopping-link" class="btn-secondary" href="{{ url_for('main.products') }}">Continue Shopping</a>
+    </div>
+</section>
+{% endblock %}

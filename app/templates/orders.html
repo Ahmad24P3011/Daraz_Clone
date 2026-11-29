@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders — Daraz Clone{% endblock %}
+
+{% block content %}
+<h1 class="page-heading">My Orders</h1>
+
+{% if not orders %}
+    <div id="empty-orders-message" class="empty-state">
+        <p>You have not placed any orders yet.</p>
+        <a class="btn-primary" href="{{ url_for('main.products') }}">Start shopping</a>
+    </div>
+{% else %}
+    <table id="orders-list">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Date</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr class="order-row" data-order-id="{{ order.id }}">
+                <td data-label="Order"><span class="order-id">#{{ order.id }}</span></td>
+                <td data-label="Date"><span class="order-date">{{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}</span></td>
+                <td data-label="Items">{{ order.item_count }}</td>
+                <td data-label="Total"><span class="order-total">{{ order.total_amount|pkr }}</span></td>
+                <td data-label="Status"><span class="order-status status-{{ order.status|lower }}">{{ order.status }}</span></td>
+                <td data-label=""><a class="view-order-link" href="{{ url_for('orders.order_detail', order_id=order.id) }}">View</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+{% endblock %}

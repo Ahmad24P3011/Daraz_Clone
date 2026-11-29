@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_card %}
+
+{% block title %}My Dashboard — Daraz Clone{% endblock %}
+
+{% block content %}
+<section id="dashboard-page">
+
+    <h1 class="dashboard-welcome">Welcome, {{ current_user.username }}</h1>
+
+    <!-- ===================== PROFILE ===================== -->
+    <div id="dashboard-profile-card" class="profile-card">
+        <h2>My Profile</h2>
+        <div class="profile-row">
+            <span class="profile-label">Username</span>
+            <span class="profile-value" id="dashboard-username">{{ current_user.username }}</span>
+        </div>
+        <div class="profile-row">
+            <span class="profile-label">Email</span>
+            <span class="profile-value" id="dashboard-email">{{ current_user.email }}</span>
+        </div>
+        <div class="profile-row">
+            <span class="profile-label">Role</span>
+            <span class="profile-value">
+                <span class="role-badge role-{{ current_user.role }}">{{ current_user.role|capitalize }}</span>
+            </span>
+        </div>
+        <div class="profile-row">
+            <span class="profile-label">Member since</span>
+            <span class="profile-value">{{ current_user.created_at.strftime('%d %B %Y') }}</span>
+        </div>
+        <div class="profile-actions">
+            <a id="dashboard-edit-profile-link" class="btn-primary" href="{{ url_for('auth.profile_edit') }}">Edit Profile</a>
+            <a id="dashboard-change-password-link" class="btn-secondary" href="{{ url_for('auth.change_password') }}">Change Password</a>
+        </div>
+    </div>
+
+    <!-- ===================== STATS ===================== -->
+    <div id="dashboard-stats">
+        <div class="stat-tile">
+            <span id="dashboard-stat-orders" class="stat-number">{{ stats.order_count }}</span>
+            <p>Orders</p>
+        </div>
+        <div class="stat-tile">
+            <span id="dashboard-stat-wishlist" class="stat-number">{{ stats.wishlist_count }}</span>
+            <p>Wishlist</p>
+        </div>
+        <div class="stat-tile">
+            <span id="dashboard-stat-recently-viewed" class="stat-number">{{ stats.recently_viewed_count }}</span>
+            <p>Recently Viewed</p>
+        </div>
+    </div>
+
+    <!-- ===================== RECENT ORDERS ===================== -->
+    <section id="dashboard-recent-orders" class="dashboard-section">
+        <div class="dashboard-section-header">
+            <h2>Recent Orders</h2>
+            <a id="dashboard-orders-view-all" class="view-all-link" href="{{ url_for('orders.orders') }}">View all</a>
+        </div>
+        {% if not recent_orders %}
+            <p id="dashboard-no-orders" class="dashboard-empty">
+                No orders yet. <a href="{{ url_for('main.products') }}">Start shopping</a>
+            </p>
+        {% else %}
+            <table class="dashboard-orders-table">
+                <thead>
+                    <tr><th>Order ID</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr class="dashboard-order-row" data-order-id="{{ order.id }}">
+                        <td data-label="Order"><span class="order-id">#{{ order.id }}</span></td>
+                        <td data-label="Date">{{ order.created_at.strftime('%d %b %Y') }}</td>
+                        <td data-label="Total">{{ order.total_amount|pkr }}</td>
+                        <td data-label="Status"><span class="order-status status-{{ order.status|lower }}">{{ order.status }}</span></td>
+                        <td data-label=""><a class="view-order-link" href="{{ url_for('orders.order_detail', order_id=order.id) }}">View</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </section>
+
+    <!-- ===================== WISHLIST PREVIEW ===================== -->
+    <section id="dashboard-wishlist-preview" class="dashboard-section">
+        <div class="dashboard-section-header">
+            <h2>Wishlist</h2>
+            <a id="dashboard-wishlist-view-all" class="view-all-link" href="{{ url_for('cart.wishlist') }}">View all</a>
+        </div>
+        {% if not wishlist_preview %}
+            <p id="dashboard-no-wishlist" class="dashboard-empty">Your wishlist is empty.</p>
+        {% else %}
+            <div class="product-grid">
+                {% for product in wishlist_preview %}
+                    {{ product_card(product) }}
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- ===================== RECENTLY VIEWED ===================== -->
+    <section id="dashboard-recently-viewed-preview" class="dashboard-section">
+        <div class="dashboard-section-header">
+            <h2>Recently Viewed</h2>
+        </div>
+        {% if not recently_viewed_preview %}
+            <p id="dashboard-no-recently-viewed" class="dashboard-empty">Nothing viewed recently.</p>
+        {% else %}
+            <div class="product-grid">
+                {% for product in recently_viewed_preview %}
+                    {{ product_card(product) }}
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- ===================== LOGOUT ===================== -->
+    <form id="dashboard-logout-form" method="GET" action="{{ url_for('auth.logout') }}">
+        <button id="dashboard-logout-btn" type="submit" class="btn-secondary">Logout</button>
+    </form>
+</section>
+{% endblock %}

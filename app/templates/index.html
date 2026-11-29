@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_section %}
+
+{% block title %}Daraz Clone — Home{% endblock %}
+
+{% block content %}
+
+<!-- ===================== HERO BANNER ===================== -->
+<section id="hero-banner" class="hero">
+    <div class="hero-text">
+        <p class="hero-tag">Limited time offer</p>
+        <h1>Big Winter Sale</h1>
+        <p>Up to 50% off on electronics, fashion, home essentials and more.</p>
+        <a href="{{ url_for('main.products') }}" id="hero-cta" class="btn-primary">Shop Now</a>
+    </div>
+</section>
+
+<!-- ===================== PRODUCT SECTIONS =====================
+     Each section only appears if it has products (see _macros.html). -->
+{{ product_section("featured-section", "Featured Products", featured) }}
+{{ product_section("discounted-section", "Discounted Products", discounted) }}
+{{ product_section("new-arrivals-section", "New Arrivals", new_arrivals) }}
+{{ product_section("popular-section", "Popular Products", popular) }}
+
+{# Recently viewed: only for logged-in users who have viewed something #}
+{% if current_user.is_authenticated %}
+    {{ product_section("recently-viewed-section", "Recently Viewed", recently_viewed) }}
+{% endif %}
+
+{% endblock %}

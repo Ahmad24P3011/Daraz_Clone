@@ -1,0 +1,70 @@
+{% extends "admin_base.html" %}
+
+{% block admin_title %}Order #{{ order.id }}{% endblock %}
+
+{% block admin_content %}
+<div class="admin-page-header">
+    <h1 class="admin-heading">Order #<span id="admin-order-id">{{ order.id }}</span></h1>
+    <span id="admin-order-status" class="order-status status-{{ order.status|lower }}">{{ order.status }}</span>
+</div>
+
+<!-- Admin controls -->
+<div class="admin-card">
+    <form id="admin-order-status-form" class="admin-inline-form" method="POST"
+          action="{{ url_for('admin.admin_order_detail', order_id=order.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="admin-order-status-select">Update Status</label>
+        <select id="admin-order-status-select" name="status" {% if order.status == 'Cancelled' %}disabled{% endif %}>
+            {% for s in statuses %}
+                <option value="{{ s }}" {% if s == order.status %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+        </select>
+        <button id="admin-order-status-update-btn" type="submit" class="btn-primary btn-small"
+                {% if order.status == 'Cancelled' %}disabled{% endif %}>Update</button>
+    </form>
+    <p class="form-help">Setting status to Cancelled will restore stock for all items in this order.
+        {% if order.status == 'Cancelled' %}This order is already cancelled and can no longer be changed.{% endif %}</p>
+</div>
+
+<!-- Order information -->
+<section class="admin-card" id="admin-order-info">
+    <p>Customer: <a id="admin-order-customer-link" href="{{ url_for('admin.admin_customer_detail', user_id=order.user_id) }}">{{ order.username }}</a>
+        <span class="muted">({{ order.email }})</span></p>
+    <p>Placed on <span id="admin-order-date">{{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}</span></p>
+    <p>Deliver to: <span id="admin-order-address" class="pre-line">{{ order.delivery_address }}</span></p>
+    <p>Payment: Cash on Delivery</p>
+    {% if order.coupon_code %}
+        <p>Coupon used: <strong id="admin-order-coupon">{{ order.coupon_code }}</strong></p>
+    {% endif %}
+</section>
+
+<!-- Items. order['items'] (not order.items): in Jinja .items is the dict method. -->
+<section class="admin-card">
+    <h2>Items</h2>
+    <div class="admin-table-wrap">
+    <table class="admin-table" id="admin-order-items-table">
+        <thead>
+            <tr><th>Product</th><th class="num">Unit price</th><th class="num">Qty</th><th class="num">Line total</th></tr>
+        </thead>
+        <tbody>
+            {% for item in order['items'] %}
+            <tr class="order-detail-item" data-product-id="{{ item.product_id }}">
+                <td data-label="Product">
+                    <div class="admin-product-cell">
+                        <div class="admin-thumb"><img src="{{ item.product_image }}" alt="{{ item.product_name }}"></div>
+                        {{ item.product_name }}
+                    </div>
+                </td>
+                <td data-label="Unit price" class="num">{{ item.price|pkr }}</td>
+                <td data-label="Qty" class="num">{{ item.quantity }}</td>
+                <td data-label="Line total" class="num">{{ item.line_total|pkr }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <p class="order-detail-total-row">Order total: <strong id="admin-order-total">{{ order.total_amount|pkr }}</strong></p>
+</section>
+
+<a id="admin-back-to-orders-link" class="view-all-link" href="{{ url_for('admin.admin_orders') }}">&larr; Back to orders</a>
+{% endblock %}

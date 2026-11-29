@@ -1,0 +1,20 @@
+{#
+  Small reusable macro for rendering one form field.
+
+  Usage:  {{ render_field(form.email, "login-email") }}
+
+  - field_id becomes the input's id (Selenium uses it); the input's name stays
+    the WTForms field name, which is what the backend reads.
+  - Validation errors appear under the field in <small class="field-error">.
+    Locate them with:  .field-error[data-field="login-email"]
+    (a field can have more than one error, so we use a data attribute, not an id).
+#}
+{% macro render_field(field, field_id) %}
+<div class="form-group">
+    <label for="{{ field_id }}">{{ field.label.text }}</label>
+    {{ field(id=field_id, class=("input-error" if field.errors else "")) }}
+    {% for error in field.errors %}
+        <small class="field-error" data-field="{{ field_id }}">{{ error }}</small>
+    {% endfor %}
+</div>
+{% endmacro %}

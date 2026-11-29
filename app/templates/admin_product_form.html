@@ -1,0 +1,98 @@
+{% extends "admin_base.html" %}
+
+{% block admin_title %}{{ 'Edit Product' if is_edit else 'New Product' }}{% endblock %}
+
+{% block admin_content %}
+{#
+  Shared create/edit form. `values` holds what to show in each field:
+  the submitted form after an error, otherwise the product (edit) or nothing (new).
+  `errors` maps field name -> message from validate_product_payload().
+#}
+{% macro field_error(name) %}
+    {% if errors.get(name) %}
+        <small class="field-error" data-field="admin-product-{{ name|replace('_', '-') }}">{{ errors[name] }}</small>
+    {% endif %}
+{% endmacro %}
+
+<h1 class="admin-heading">{{ 'Edit Product #' ~ product.id if is_edit else 'Add Product' }}</h1>
+
+<div class="admin-card admin-form-card">
+    <!-- enctype="multipart/form-data" is required for the file upload.
+         novalidate: the server's validation messages are always the ones shown. -->
+    <form id="admin-product-form" method="POST" enctype="multipart/form-data" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="admin-product-name">Name</label>
+            <input id="admin-product-name" name="name" type="text" required maxlength="200"
+                   value="{{ values.get('name', '') }}" class="{{ 'input-error' if errors.get('name') }}">
+            {{ field_error('name') }}
+        </div>
+
+        <div class="form-group">
+            <label for="admin-product-description">Description</label>
+            <textarea id="admin-product-description" name="description" rows="5" required maxlength="2000"
+                      class="{{ 'input-error' if errors.get('description') }}">{{ values.get('description', '') }}</textarea>
+            {{ field_error('description') }}
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="admin-product-price">Price (Rs.)</label>
+                <input id="admin-product-price" name="price" type="number" step="0.01" min="0.01" max="99999999.99" required
+                       value="{{ values.get('price', '') }}" class="{{ 'input-error' if errors.get('price') }}">
+                {{ field_error('price') }}
+            </div>
+            <div class="form-group">
+                <label for="admin-product-discount-price">Discount price (optional)</label>
+                <input id="admin-product-discount-price" name="discount_price" type="number" step="0.01" min="0.01" max="99999999.99"
+                       value="{{ values.get('discount_price', '') }}" class="{{ 'input-error' if errors.get('discount_price') }}">
+                {{ field_error('discount_price') }}
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="admin-product-stock">Stock</label>
+                <input id="admin-product-stock" name="stock" type="number" min="0" max="1000000" step="1" required
+                       value="{{ values.get('stock', '') }}" class="{{ 'input-error' if errors.get('stock') }}">
+                {{ field_error('stock') }}
+            </div>
+            <div class="form-group">
+                <label for="admin-product-category">Category</label>
+                <select id="admin-product-category" name="category_id" required
+                        class="{{ 'input-error' if errors.get('category_id') }}">
+                    <option value="">Select a category</option>
+                    {% for category in all_categories %}
+                        <option value="{{ category.id }}"
+                            {% if values.get('category_id')|string == category.id|string %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+                {{ field_error('category_id') }}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="admin-product-image">Image (PNG, JPG or WEBP, max 2 MB)</label>
+            {% if is_edit and product.image %}
+                <div class="admin-current-image">
+                    <div class="admin-thumb admin-thumb-large"><img src="{{ product.image }}" alt="Current image" id="admin-product-current-image"></div>
+                    <p class="form-help">Upload a new image to replace the current one. Leave empty to keep.</p>
+                </div>
+            {% endif %}
+            <input id="admin-product-image" name="image" type="file" accept="image/png,image/jpeg,image/webp"
+                   class="{{ 'input-error' if errors.get('image') }}">
+            {{ field_error('image') }}
+        </div>
+
+        <div class="form-buttons admin-form-buttons">
+            <button id="admin-product-save-btn" type="submit" class="btn-primary">
+                {{ 'Save Changes' if is_edit else 'Create Product' }}
+            </button>
+            <a id="admin-product-cancel-link" class="btn-secondary" href="{{ url_for('admin.admin_products') }}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

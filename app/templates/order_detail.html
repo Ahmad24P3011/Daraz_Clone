@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.id }} — Daraz Clone{% endblock %}
+
+{% block content %}
+<section id="order-detail">
+
+    <div class="order-detail-header">
+        <h1>Order #<span id="order-detail-id">{{ order.id }}</span></h1>
+        <span id="order-detail-status" class="order-status status-{{ order.status|lower }}">{{ order.status }}</span>
+    </div>
+
+    <div class="order-detail-meta">
+        <p>Placed on <span id="order-detail-date">{{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}</span></p>
+        <p>Deliver to: <span id="order-detail-address">{{ order.delivery_address }}</span></p>
+        <p>Payment: Cash on Delivery</p>
+    </div>
+
+    <!-- Items, with the price that was paid at order time (not today's price).
+         Note: order['items'] (not order.items) — in Jinja, order.items would
+         be the dictionary's built-in .items() method. -->
+    <div class="order-detail-items">
+        {% for item in order['items'] %}
+        <div class="order-detail-item" data-product-id="{{ item.product_id }}">
+            <div class="order-item-image">
+                <img src="{{ item.product_image }}" alt="{{ item.product_name }}">
+            </div>
+            <div class="order-item-info">
+                <a class="order-item-name" href="{{ url_for('main.product_detail', product_id=item.product_id) }}">{{ item.product_name }}</a>
+                <span class="order-item-qty">Qty: {{ item.quantity }} &times; <span class="order-item-price">{{ item.price|pkr }}</span></span>
+            </div>
+            <span class="order-item-line-total">{{ item.line_total|pkr }}</span>
+        </div>
+        {% endfor %}
+    </div>
+
+    <p class="order-detail-total-row">Total: <strong id="order-detail-total">{{ order.total_amount|pkr }}</strong></p>
+
+    <div class="order-detail-actions">
+        {% if can_cancel_order(order) %}
+            <form id="cancel-order-form" method="POST" action="{{ url_for('orders.order_cancel', order_id=order.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <!-- confirm() is the browser's built-in yes/no dialog -->
+                <button id="cancel-order-btn" type="submit" class="btn-danger"
+                        onclick="return confirm('Are you sure you want to cancel this order?');">
+                    Cancel Order
+                </button>
+            </form>
+        {% else %}
+            <p id="cannot-cancel-note" class="muted-note">
+                This order is {{ order.status|lower }} and can no longer be cancelled.
+            </p>
+        {% endif %}
+        <a id="back-to-orders-link" href="{{ url_for('orders.orders') }}">&larr; Back to orders</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,6 @@
+flask
+flask-login
+flask-bcrypt
+flask-wtf
+mysql-connector-python
+python-dotenv

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{#
+  Layout for every admin page: sidebar on the left, page content on the right.
+  Child pages fill {% block admin_content %}.
+#}
+
+{% block title %}{% block admin_title %}Admin{% endblock %} — Daraz Clone Admin{% endblock %}
+
+{% block content %}
+{# The sidebar link whose endpoint prefix matches the current page gets .active #}
+{% set ep = request.endpoint or '' %}
+<div id="admin-layout">
+    <aside class="admin-sidebar">
+        <p class="admin-sidebar-title">Admin Panel</p>
+        <nav aria-label="Admin">
+            <a id="admin-nav-overview" href="{{ url_for('admin.admin_overview') }}"
+               class="{{ 'active' if ep == 'admin.admin_overview' }}">Overview</a>
+            <a id="admin-nav-products" href="{{ url_for('admin.admin_products') }}"
+               class="{{ 'active' if ep.startswith('admin.admin_product') }}">Products</a>
+            <a id="admin-nav-categories" href="{{ url_for('admin.admin_categories') }}"
+               class="{{ 'active' if ep.startswith('admin.admin_categor') }}">Categories</a>
+            <a id="admin-nav-orders" href="{{ url_for('admin.admin_orders') }}"
+               class="{{ 'active' if ep.startswith('admin.admin_order') }}">Orders</a>
+            <a id="admin-nav-customers" href="{{ url_for('admin.admin_customers') }}"
+               class="{{ 'active' if ep.startswith('admin.admin_customer') }}">Customers</a>
+            <a id="admin-nav-inventory" href="{{ url_for('admin.admin_inventory') }}"
+               class="{{ 'active' if ep.startswith('admin.admin_inventory') }}">Inventory</a>
+            <a id="admin-nav-coupons" href="{{ url_for('admin.admin_coupons') }}"
+               class="{{ 'active' if ep.startswith('admin.admin_coupon') }}">Coupons</a>
+        </nav>
+    </aside>
+
+    <div class="admin-main">
+        {% block admin_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

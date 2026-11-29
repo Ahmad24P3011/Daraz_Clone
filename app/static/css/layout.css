@@ -1,0 +1,439 @@
+/* =====================================================================
+   layout.css — Page frame: top navigation bar, search, account links,
+   cart badge, mobile menu, category strip, main content wrapper, footer.
+   (Split from the original style.css; rules keep their original order.)
+   ===================================================================== */
+
+/* ---------- 3. Layout helpers ---------- */
+.container {
+    width: 100%;
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+.main-content {
+    flex: 1;                    /* grow to push footer down */
+    padding-top: 20px;
+    padding-bottom: 40px;
+}
+
+/* ---------- 4. Main navigation (orange bar) ---------- */
+#main-nav {
+    background: var(--primary);
+    color: var(--white);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+}
+
+.nav-inner {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    min-height: 68px;
+}
+
+#site-logo {
+    background: var(--white);
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 1.3rem;
+    padding: 6px 14px;
+    border-radius: var(--radius);
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+}
+
+#site-logo:hover {
+    color: var(--primary-dark);
+}
+
+/* Search bar takes all remaining space in the middle */
+.search-form {
+    flex: 1;
+    display: flex;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+#search-input {
+    flex: 1;
+    padding: 11px 14px;
+    border: none;
+    border-radius: var(--radius) 0 0 var(--radius);
+    font-size: 0.95rem;
+    outline: none;
+    min-width: 0;               /* lets input shrink inside flexbox */
+}
+
+#search-btn {
+    padding: 0 22px;
+    border: none;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    background: var(--primary-dark);
+    color: var(--white);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+#search-btn:hover {
+    background: #c24300;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    white-space: nowrap;
+}
+
+#login-link,
+#register-link {
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 6px 4px;
+}
+
+#login-link:hover,
+#register-link:hover {
+    text-decoration: underline;
+}
+
+#cart-icon {
+    position: relative;
+    font-size: 1.6rem;
+    line-height: 1;
+    padding: 4px 8px;
+}
+
+#cart-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--primary-dark);
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Mobile menu toggle (hamburger): hidden on desktop, shown at ≤ 640px */
+#mobile-menu-toggle {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 40px;
+    height: 40px;
+    margin-left: auto;
+    padding: 8px;
+    background: transparent;
+    border: 1.5px solid rgba(255, 255, 255, 0.6);
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+/* the three lines of the hamburger icon */
+#mobile-menu-toggle span {
+    display: block;
+    height: 2.5px;
+    width: 100%;
+    background: var(--white);
+    border-radius: 2px;
+    transition: transform 0.2s, opacity 0.2s;
+}
+
+/* open state: the lines turn into an "X" */
+#main-nav.mobile-menu-open #mobile-menu-toggle span:nth-child(1) {
+    transform: translateY(7.5px) rotate(45deg);
+}
+
+#main-nav.mobile-menu-open #mobile-menu-toggle span:nth-child(2) {
+    opacity: 0;
+}
+
+#main-nav.mobile-menu-open #mobile-menu-toggle span:nth-child(3) {
+    transform: translateY(-7.5px) rotate(-45deg);
+}
+
+/* ---------- 5. Category strip ---------- */
+#category-nav {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+}
+
+.category-inner {
+    display: flex;
+    gap: 28px;
+    overflow-x: auto;           /* scrolls sideways on small screens */
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+#category-nav a {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    white-space: nowrap;
+    padding-bottom: 2px;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+}
+
+#category-nav a:hover {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}
+
+/* The nav search input keeps its own look (no border/shadow) */
+#search-input {
+    border: none;
+    box-shadow: none;
+}
+
+/* ---------- 12. Footer ---------- */
+#site-footer {
+    background: var(--text-dark);
+    color: #bdbdbd;
+    padding-top: 40px;
+}
+
+.footer-columns {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    padding-bottom: 32px;
+}
+
+.footer-col h4 {
+    color: var(--white);
+    margin-bottom: 12px;
+    font-size: 1rem;
+}
+
+.footer-col a {
+    display: block;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+    transition: color 0.2s;
+}
+
+.footer-col a:hover {
+    color: var(--primary);
+}
+
+.copyright {
+    text-align: center;
+    font-size: 0.85rem;
+    padding: 16px;
+    border-top: 1px solid #424242;
+}
+
+@media (max-width: 1024px) {
+
+    /* ---------- 13. Tablet (≤ 1024px) ---------- */
+    .nav-inner {
+        gap: 16px;
+    }
+
+    .footer-columns {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+
+    /* ---------- 14. Mobile (≤ 640px) ---------- */
+    /* Nav wraps: logo + ☰ on row 1, search on row 2, links drop down */
+    .nav-inner {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    #mobile-menu-toggle {
+        display: flex;
+    }
+
+    .search-form {
+        order: 3;               /* move search below logo row */
+        flex-basis: 100%;
+        max-width: none;
+    }
+
+    /* Collapsible menu: hidden until the hamburger opens it */
+    .nav-links {
+        order: 4;
+        flex-basis: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        display: none;
+        border-top: 1px solid rgba(255, 255, 255, 0.3);
+        padding-top: 8px;
+    }
+
+    #main-nav.mobile-menu-open .nav-links {
+        display: flex;
+    }
+
+    #cart-count {
+        top: -4px;
+        right: -10px;
+    }
+
+    .footer-columns {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* ---------- Logged-in nav items ---------- */
+#profile-link,
+#logout-link {
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 6px 4px;
+}
+
+#profile-link:hover,
+#logout-link:hover {
+    text-decoration: underline;
+}
+
+/* Greeting with a CSS-only "person" icon: a small circle head + shoulders */
+#user-greeting {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+#user-greeting::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    /* head (small white circle) on top of shoulders (white half-ellipse) */
+    background:
+        radial-gradient(circle at 50% 35%, var(--white) 0 3.5px, transparent 4px),
+        radial-gradient(ellipse at 50% 100%, var(--white) 0 7px, transparent 7.5px),
+        var(--primary-dark);
+    border: 1.5px solid var(--white);
+}
+
+/* ---------- Navbar additions ---------- */
+/* Cart badge: hidden when the cart is empty, but still in the page */
+#cart-count.badge-hidden {
+    display: none;
+}
+
+#wishlist-link {
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 6px 4px;
+}
+
+#wishlist-link:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Navbar ---------- */
+#orders-link {
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 6px 4px;
+}
+
+#orders-link:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Navbar ---------- */
+#dashboard-link {
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 6px 4px;
+}
+
+#dashboard-link:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Navbar: admin-only link, distinct colour ---------- */
+#admin-link {
+    background: var(--text-dark);
+    color: var(--white);
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 14px;
+    letter-spacing: 0.3px;
+}
+
+#admin-link:hover {
+    background: #000000;
+}
+
+/* ---------- Footer information pages (/pages/<slug>) ---------- */
+.info-page {
+    max-width: 760px;
+    margin: 10px auto 20px;
+    background: var(--white);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    padding: 32px 36px;
+}
+
+#info-page-title {
+    font-size: 1.8rem;
+    margin-bottom: 8px;
+}
+
+.info-page-intro {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    padding-bottom: 16px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+}
+
+.info-page-section {
+    margin: 18px 0;
+}
+
+.info-page-section h2 {
+    font-size: 1.15rem;
+    margin-bottom: 8px;
+    padding-left: 10px;
+    border-left: 4px solid var(--primary);
+}
+
+.info-page-section p {
+    line-height: 1.7;
+    margin-bottom: 6px;
+}
+
+#info-page-home-link {
+    margin-top: 10px;
+}
+
+@media (max-width: 640px) {
+    .info-page {
+        padding: 20px 18px;
+    }
+
+    #info-page-title {
+        font-size: 1.45rem;
+    }
+}

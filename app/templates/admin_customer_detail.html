@@ -1,0 +1,63 @@
+{% extends "admin_base.html" %}
+
+{% block admin_title %}Customer {{ customer.username }}{% endblock %}
+
+{% block admin_content %}
+<h1 class="admin-heading">Customer: {{ customer.username }}</h1>
+
+<div class="profile-card admin-customer-card" id="admin-customer-profile">
+    <div class="profile-row">
+        <span class="profile-label">Customer ID</span>
+        <span class="profile-value" id="admin-customer-id">{{ customer.id }}</span>
+    </div>
+    <div class="profile-row">
+        <span class="profile-label">Username</span>
+        <span class="profile-value" id="admin-customer-username">{{ customer.username }}</span>
+    </div>
+    <div class="profile-row">
+        <span class="profile-label">Email</span>
+        <span class="profile-value" id="admin-customer-email">{{ customer.email }}</span>
+    </div>
+    <div class="profile-row">
+        <span class="profile-label">Member since</span>
+        <span class="profile-value">{{ customer.created_at.strftime('%d %B %Y') }}</span>
+    </div>
+    <div class="profile-row">
+        <span class="profile-label">Orders</span>
+        <span class="profile-value" id="admin-customer-order-count">{{ customer.orders|length }}</span>
+    </div>
+    <div class="profile-row">
+        <span class="profile-label">Total spent (excl. cancelled)</span>
+        <span class="profile-value" id="admin-customer-total-spent">{{ customer.total_spent|pkr }}</span>
+    </div>
+</div>
+
+<section class="admin-card" id="admin-customer-orders">
+    <h2>Order history</h2>
+    {% if not customer.orders %}
+        <p class="admin-empty" id="admin-customer-no-orders">This customer has not placed any orders.</p>
+    {% else %}
+        <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr><th>Order ID</th><th>Date</th><th class="num">Items</th><th class="num">Total</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for order in customer.orders %}
+                <tr class="admin-order-row" data-order-id="{{ order.id }}">
+                    <td data-label="Order">#{{ order.id }}</td>
+                    <td data-label="Date">{{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+                    <td data-label="Items" class="num">{{ order.item_count }}</td>
+                    <td data-label="Total" class="num">{{ order.total_amount|pkr }}</td>
+                    <td data-label="Status"><span class="order-status status-{{ order.status|lower }}">{{ order.status }}</span></td>
+                    <td data-label=""><a class="admin-order-view-link" href="{{ url_for('admin.admin_order_detail', order_id=order.id) }}">View</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    {% endif %}
+</section>
+
+<a id="admin-back-to-customers-link" class="view-all-link" href="{{ url_for('admin.admin_customers') }}">&larr; Back to customers</a>
+{% endblock %}

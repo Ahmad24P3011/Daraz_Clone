@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_card %}
+
+{% block title %}{{ product.name }} — Daraz Clone{% endblock %}
+
+{% block content %}
+<div class="product-detail">
+
+    <!-- Left column: image -->
+    <div class="product-detail-image">
+        <img id="product-image" src="{{ product.image }}" alt="{{ product.name }}">
+    </div>
+
+    <!-- Right column: details -->
+    <div class="product-detail-info">
+        <h1 id="product-name">{{ product.name }}</h1>
+
+        {% if product.category_id %}
+            <p class="product-breadcrumb">
+                Category:
+                <a id="product-category" href="{{ url_for('main.products', category=product.category_id) }}">{{ product.category_name }}</a>
+            </p>
+        {% endif %}
+
+        <!-- Price block -->
+        <div class="product-detail-price">
+            {% if is_discounted(product) %}
+                <span id="product-discount-price">{{ product.discount_price|pkr }}</span>
+                <span id="product-original-price" class="strikethrough">{{ product.price|pkr }}</span>
+                <span class="discount-badge" id="product-discount-badge">-{{ get_discount_percent(product) }}%</span>
+            {% else %}
+                <span id="product-price">{{ product.price|pkr }}</span>
+            {% endif %}
+        </div>
+
+        <!-- Stock status -->
+        <p class="product-detail-stock">
+            {% if product.stock > 0 %}
+                <span id="product-stock-status" class="in-stock">In stock ({{ product.stock }} available)</span>
+            {% else %}
+                <span id="out-of-stock-label" class="out-of-stock">Out of Stock</span>
+            {% endif %}
+        </p>
+
+        <p id="product-description">{{ product.description }}</p>
+
+        <!-- Cart + wishlist buttons. Plain POST forms with CSRF tokens.
+             Logged-out users are sent to /login and brought back here after. -->
+        <div id="product-actions">
+            <div class="product-action">
+                {# novalidate: let the server check the quantity so the
+                   "Only X available in stock." message is always shown #}
+                <form id="add-to-cart-form" method="POST"
+                      action="{{ url_for('cart.cart_add', product_id=product.id) }}" novalidate>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <label for="add-to-cart-quantity">Quantity</label>
+                    <input id="add-to-cart-quantity" name="quantity" type="number"
+                           min="1" max="{{ product.stock }}" step="1" value="1" required>
+                    <button id="add-to-cart-btn" type="submit" class="btn-primary"
+                            {% if product.stock == 0 %}disabled{% endif %}>
+                        Add to Cart
+                    </button>
+                </form>
+                {% if in_cart %}
+                    <p id="already-in-cart-note">Already in your cart.</p>
+                {% endif %}
+            </div>
+
+            <div class="product-action">
+                <form id="add-to-wishlist-form" method="POST"
+                      action="{{ url_for('cart.wishlist_add', product_id=product.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button id="add-to-wishlist-btn" type="submit" class="btn-secondary">
+                        Add to Wishlist
+                    </button>
+                </form>
+                {% if in_wishlist %}
+                    <p id="already-in-wishlist-note">Already in your wishlist.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Related products (hidden when there are none) -->
+{% if related %}
+<section id="related-section" class="product-section">
+    <h2 class="section-title">Related Products</h2>
+    <div class="product-grid" id="related-grid">
+        {% for item in related %}
+            {{ product_card(item) }}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- ===================== CUSTOMER REVIEWS (Stage 5) =====================
+     Only customers with a non-cancelled order for this product can review,
+     and only once. The server enforces both rules again on submit. -->
+<section id="reviews-section" class="product-section">
+    <h2 class="section-title">Customer Reviews</h2>
+
+    <div id="reviews-summary">
+        {% if summary.review_count > 0 %}
+            <p>Average rating: <span id="reviews-avg">{{ summary.avg_rating }}</span> / 5
+               (<span id="reviews-count">{{ summary.review_count }}</span> review{{ '' if summary.review_count == 1 else 's' }})</p>
+        {% else %}
+            <p id="no-reviews-message">No reviews yet. Be the first to review!</p>
+        {% endif %}
+    </div>
+
+    {% if current_user.is_authenticated %}
+        {% if can_review %}
+            <form id="review-form" method="POST" action="{{ url_for('orders.product_review_add', product_id=product.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="form-group">
+                    <label for="review-rating">Rating</label>
+                    <select id="review-rating" name="rating" required>
+                        <option value="">Select rating</option>
+                        <option value="5">5 — Excellent</option>
+                        <option value="4">4 — Good</option>
+                        <option value="3">3 — Okay</option>
+                        <option value="2">2 — Poor</option>
+                        <option value="1">1 — Terrible</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="review-comment">Your review</label>
+                    <textarea id="review-comment" name="comment" rows="3" required minlength="1"></textarea>
+                </div>
+
+                <button id="submit-review-btn" type="submit" class="btn-primary">Submit Review</button>
+            </form>
+        {% elif already_reviewed %}
+            <p id="already-reviewed-message" class="review-info">You have already reviewed this product.</p>
+        {% else %}
+            <p id="must-purchase-message" class="review-info">Only customers who have purchased this product can review it.</p>
+        {% endif %}
+    {% else %}
+        <p id="login-to-review-message" class="review-info">
+            <a href="{{ url_for('auth.login', next=url_for('main.product_detail', product_id=product.id)) }}">Log in</a> to write a review.
+        </p>
+    {% endif %}
+
+    <div id="reviews-list">
+        {% for review in reviews %}
+            <article class="review-item" data-review-id="{{ review.id }}">
+                <div class="review-header">
+                    <span class="review-author">{{ review.username }}</span>
+                    <span class="review-rating" aria-label="{{ review.rating }} out of 5">{{ review.rating }} / 5</span>
+                    <span class="review-date">{{ review.created_at.strftime('%d %b %Y') }}</span>
+                </div>
+                <p class="review-comment">{{ review.comment }}</p>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

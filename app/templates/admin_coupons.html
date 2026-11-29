@@ -1,0 +1,88 @@
+{% extends "admin_base.html" %}
+
+{% block admin_title %}Coupons{% endblock %}
+
+{% block admin_content %}
+<h1 class="admin-heading">Coupons</h1>
+
+<!-- Create a coupon -->
+<div class="admin-card">
+    <h2>New coupon</h2>
+    <form id="admin-coupon-form" class="admin-coupon-create" method="POST" action="{{ url_for('admin.admin_coupons') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="admin-coupon-code">Code</label>
+            <input id="admin-coupon-code" name="code" type="text" maxlength="50" required>
+        </div>
+        <div class="form-group">
+            <label for="admin-coupon-percentage">Discount %</label>
+            <input id="admin-coupon-percentage" name="discount_percentage" type="number" min="1" max="100" step="1" required>
+        </div>
+        <div class="form-group">
+            <label for="admin-coupon-expiry">Expiry Date</label>
+            <input id="admin-coupon-expiry" name="expiry_date" type="date" required>
+        </div>
+        <div class="form-group admin-checkbox">
+            <label for="admin-coupon-active">
+                <input id="admin-coupon-active" name="is_active" type="checkbox" checked>
+                Active
+            </label>
+        </div>
+
+        <button id="admin-coupon-save-btn" type="submit" class="btn-primary">Create Coupon</button>
+    </form>
+</div>
+
+<!-- Existing coupons. Each row is always editable: its inputs belong to the
+     row's edit form through the HTML form="..." attribute (no JavaScript). -->
+<div class="admin-table-wrap">
+<table id="admin-coupons-table" class="admin-table">
+    <thead>
+        <tr><th>Code</th><th>Discount</th><th>Expiry</th><th>Active</th><th class="num">Used</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+        {% for c in coupons %}
+        {% set form_id = 'coupon-edit-' ~ c.id %}
+        <tr class="admin-coupon-row {{ 'coupon-expired' if c.expiry_date < today }}" data-coupon-id="{{ c.id }}">
+            <td data-label="Code">
+                <input class="admin-coupon-edit-code" form="{{ form_id }}" name="code" type="text"
+                       maxlength="50" value="{{ c.code }}" aria-label="Code" required>
+            </td>
+            <td data-label="Discount %">
+                <input class="admin-coupon-edit-percentage" form="{{ form_id }}" name="discount_percentage"
+                       type="number" min="1" max="100" step="1" value="{{ c.discount_percentage }}" aria-label="Discount percentage" required>
+            </td>
+            <td data-label="Expiry">
+                <input class="admin-coupon-edit-expiry" form="{{ form_id }}" name="expiry_date" type="date"
+                       value="{{ c.expiry_date.isoformat() }}" aria-label="Expiry date" required>
+                {% if c.expiry_date < today %}<small class="coupon-expired-label">Expired</small>{% endif %}
+            </td>
+            <td data-label="Active">
+                <input class="admin-coupon-edit-active" form="{{ form_id }}" name="is_active" type="checkbox"
+                       {% if c.is_active %}checked{% endif %} aria-label="Active">
+            </td>
+            <td data-label="Used" class="num">{{ c.times_used }}</td>
+            <td data-label="Actions">
+                <div class="admin-actions">
+                    <form id="{{ form_id }}" class="admin-coupon-edit-form" method="POST"
+                          action="{{ url_for('admin.admin_coupon_update', coupon_id=c.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="admin-coupon-update-btn btn-secondary btn-small" type="submit">Save</button>
+                    </form>
+                    <form class="admin-coupon-delete-form" method="POST"
+                          action="{{ url_for('admin.admin_coupon_delete', coupon_id=c.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="admin-coupon-delete-btn btn-danger btn-small" type="submit"
+                                onclick="return confirm('Delete this coupon?');">Delete</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="admin-empty" id="admin-no-coupons">No coupons yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

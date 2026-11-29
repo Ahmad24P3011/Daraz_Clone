@@ -1,0 +1,439 @@
+/* =====================================================================
+   admin.css — Admin dashboard: layout and sidebar, stat tiles, tables,
+   forms, inventory highlights and coupon editing.
+   (Split from the original style.css; rules keep their original order.)
+   ===================================================================== */
+
+/* ---------- Layout: sidebar + main ---------- */
+#admin-layout {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.admin-sidebar {
+    background: var(--white);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    padding: 14px 0;
+    position: sticky;
+    top: 90px;
+}
+
+.admin-sidebar-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    padding: 0 18px 10px;
+}
+
+.admin-sidebar nav a {
+    display: block;
+    padding: 10px 18px;
+    color: var(--text-dark);
+    border-left: 4px solid transparent;
+    font-size: 0.95rem;
+    transition: background 0.2s, color 0.2s;
+}
+
+.admin-sidebar nav a:hover {
+    background: var(--light-grey);
+    color: var(--primary);
+}
+
+/* Current page: orange bar on the left */
+.admin-sidebar nav a.active {
+    border-left-color: var(--primary);
+    background: #fff3eb;
+    color: var(--primary-dark);
+    font-weight: 700;
+}
+
+.admin-main {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+}
+
+.admin-heading {
+    font-size: 1.5rem;
+}
+
+.admin-count {
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.admin-page-header,
+.admin-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.admin-card {
+    background: var(--white);
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+}
+
+.admin-card h2 {
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+}
+
+.admin-card p {
+    margin: 4px 0;
+}
+
+.admin-empty {
+    color: var(--text-muted);
+    text-align: center;
+    padding: 18px;
+}
+
+/* ---------- Overview stat tiles: 4 in a row ---------- */
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.admin-stat-tile {
+    background: var(--white);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    border-top: 5px solid var(--primary);
+    padding: 26px 16px;
+    text-align: center;
+}
+
+.admin-stat-number {
+    display: block;
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1.15;
+    word-break: break-word;
+}
+
+#admin-stat-sales {
+    font-size: 1.6rem;           /* money values are longer */
+}
+
+.admin-stat-tile p {
+    color: var(--text-muted);
+    margin-top: 6px;
+}
+
+/* ---------- Admin tables: dense, zebra rows ---------- */
+.admin-table-wrap {
+    overflow-x: auto;            /* wide tables scroll sideways instead of breaking the layout */
+    background: var(--white);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+}
+
+.admin-card .admin-table-wrap {
+    box-shadow: none;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    background: var(--white);
+}
+
+.admin-table th {
+    text-align: left;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-muted);
+    background: var(--light-grey);
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.admin-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.admin-table tbody tr:nth-child(even) {
+    background: #fafafa;
+}
+
+/* numbers line up on the right */
+.admin-table .num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.admin-table a:not(.btn-secondary):not(.btn-primary) {
+    color: var(--primary);
+}
+
+.admin-table a:not(.btn-secondary):not(.btn-primary):hover {
+    text-decoration: underline;
+}
+
+.stock-out {
+    color: var(--error);
+    font-weight: 700;
+}
+
+.admin-thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius);
+    background: var(--light-grey);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.admin-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    font-size: 0;                /* hide alt text in the tiny box */
+}
+
+.admin-thumb-large {
+    width: 96px;
+    height: 96px;
+}
+
+.admin-product-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* compact action buttons side by side */
+.admin-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.admin-product-delete-btn,
+.admin-category-delete-btn,
+.admin-coupon-delete-btn {
+    padding: 6px 12px;
+    font-size: 0.82rem;
+}
+
+.admin-pagination {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+/* ---------- Admin forms ---------- */
+.admin-form-card {
+    max-width: 700px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.admin-form-card textarea {
+    resize: vertical;
+}
+
+.admin-current-image {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+}
+
+.admin-form-buttons {
+    justify-content: flex-start;
+}
+
+.admin-form-buttons .btn-primary,
+.admin-form-buttons .btn-secondary {
+    flex: 0 0 auto;
+}
+
+/* label + input + button on one line (filters, add category, status) */
+.admin-inline-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.admin-inline-form label {
+    margin: 0;
+}
+
+.admin-inline-form input[type="text"],
+.admin-inline-form select {
+    width: auto;
+    min-width: 200px;
+    flex: 0 1 280px;
+}
+
+/* coupon create form: fields in a row */
+.admin-coupon-create {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    gap: 12px;
+    align-items: end;
+}
+
+.admin-coupon-create .form-group {
+    margin-bottom: 0;
+}
+
+.admin-checkbox label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 10px;
+    cursor: pointer;
+}
+
+.admin-checkbox input,
+.admin-coupon-edit-active {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+}
+
+/* inline coupon edit inputs */
+.admin-coupon-row input[type="text"],
+.admin-coupon-row input[type="number"],
+.admin-coupon-row input[type="date"] {
+    padding: 6px 8px;
+    font-size: 0.88rem;
+    min-width: 90px;
+}
+
+.admin-coupon-edit-percentage {
+    max-width: 90px;
+}
+
+.coupon-expired-label {
+    display: inline-block;
+    margin-top: 3px;
+    color: var(--error);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+/* inventory stock form */
+.admin-stock-update-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.admin-stock-input {
+    width: 90px !important;
+    padding: 6px 8px !important;
+}
+
+/* ---------- Inventory highlights ---------- */
+#admin-inventory-low-stock-section tbody tr,
+.admin-table tr.low-stock-row {
+    background: #fff8e1;         /* soft amber */
+}
+
+#admin-inventory-out-of-stock-section tbody tr,
+.admin-table tr.out-of-stock-row {
+    background: #ffebee;         /* soft red */
+}
+
+#admin-inventory-low-stock-section h2 {
+    color: #a66900;
+}
+
+#admin-inventory-out-of-stock-section h2 {
+    color: var(--error);
+}
+
+@media (max-width: 1024px) {
+
+    /* ---------- Stage 7 responsive ---------- */
+    .admin-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .admin-coupon-create {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+
+    /* sidebar moves above the content and becomes a wrap-around row of links */
+    #admin-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-sidebar {
+        position: static;
+        padding: 8px;
+    }
+
+    .admin-sidebar-title {
+        display: none;
+    }
+
+    .admin-sidebar nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .admin-sidebar nav a {
+        border-left: none;
+        border-bottom: 3px solid transparent;
+        padding: 8px 10px;
+        font-size: 0.88rem;
+    }
+
+    .admin-sidebar nav a.active {
+        border-bottom-color: var(--primary);
+    }
+
+    .admin-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .form-row,
+    .admin-coupon-create {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-inline-form input[type="text"],
+    .admin-inline-form select {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    .admin-card {
+        padding: 14px;
+    }
+}

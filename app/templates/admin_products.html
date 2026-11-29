@@ -1,0 +1,56 @@
+{% extends "admin_base.html" %}
+{% from "_macros.html" import admin_pagination %}
+
+{% block admin_title %}Products{% endblock %}
+
+{% block admin_content %}
+<div class="admin-page-header">
+    <h1 class="admin-heading">Products <span class="admin-count">({{ total_count }})</span></h1>
+    <a id="add-product-btn" class="btn-primary" href="{{ url_for('admin.admin_product_new') }}">+ Add Product</a>
+</div>
+
+<div class="admin-table-wrap">
+<table id="admin-products-table" class="admin-table">
+    <thead>
+        <tr>
+            <th>ID</th><th>Image</th><th>Name</th><th>Category</th>
+            <th class="num">Price</th><th class="num">Discount</th><th class="num">Stock</th><th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for product in products %}
+        <tr class="admin-product-row" data-product-id="{{ product.id }}">
+            <td data-label="ID">{{ product.id }}</td>
+            <td data-label="Image">
+                <div class="admin-thumb"><img src="{{ product.image }}" alt="{{ product.name }}"></div>
+            </td>
+            <td data-label="Name">
+                <a class="admin-product-name" href="{{ url_for('main.product_detail', product_id=product.id) }}">{{ product.name }}</a>
+            </td>
+            <td data-label="Category">{{ product.category_name or '—' }}</td>
+            <td data-label="Price" class="num">{{ product.price|pkr }}</td>
+            <td data-label="Discount" class="num">{{ product.discount_price|pkr if product.discount_price else '—' }}</td>
+            <td data-label="Stock" class="num {{ 'stock-out' if product.stock == 0 }}">{{ product.stock }}</td>
+            <td data-label="Actions">
+                <div class="admin-actions">
+                    <a class="admin-product-edit-link btn-secondary btn-small" href="{{ url_for('admin.admin_product_edit', product_id=product.id) }}">Edit</a>
+                    <form class="admin-product-delete-form" method="POST"
+                          action="{{ url_for('admin.admin_product_delete', product_id=product.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="admin-product-delete-btn btn-danger btn-small" type="submit"
+                                onclick="return confirm('Delete this product? This cannot be undone.');">
+                            Delete
+                        </button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="admin-empty">No products yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+{{ admin_pagination('admin.admin_products', page, total_pages, page_window) }}
+{% endblock %}

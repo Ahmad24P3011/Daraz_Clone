@@ -1,0 +1,57 @@
+{% extends "admin_base.html" %}
+
+{% block admin_title %}Dashboard{% endblock %}
+
+{% block admin_content %}
+<h1 class="admin-heading">Admin Dashboard</h1>
+
+<div class="admin-stats">
+    <div class="admin-stat-tile">
+        <span id="admin-stat-users" class="admin-stat-number">{{ stats.total_users }}</span>
+        <p>Users</p>
+    </div>
+    <div class="admin-stat-tile">
+        <span id="admin-stat-products" class="admin-stat-number">{{ stats.total_products }}</span>
+        <p>Products</p>
+    </div>
+    <div class="admin-stat-tile">
+        <span id="admin-stat-orders" class="admin-stat-number">{{ stats.total_orders }}</span>
+        <p>Orders</p>
+    </div>
+    <div class="admin-stat-tile">
+        {# Sum of all orders except Cancelled ones #}
+        <span id="admin-stat-sales" class="admin-stat-number">{{ stats.total_sales|pkr }}</span>
+        <p>Total Sales</p>
+    </div>
+</div>
+
+<section class="admin-card" id="admin-recent-orders">
+    <div class="admin-card-header">
+        <h2>Recent orders</h2>
+        <a class="view-all-link" id="admin-recent-orders-view-all" href="{{ url_for('admin.admin_orders') }}">View all orders</a>
+    </div>
+    {% if not recent_orders %}
+        <p class="admin-empty" id="admin-no-recent-orders">No orders yet.</p>
+    {% else %}
+        <div class="admin-table-wrap">  {# scrolls sideways inside the card on small screens #}
+        <table class="admin-table">
+            <thead>
+                <tr><th>Order</th><th>Customer</th><th>Date</th><th class="num">Total</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for order in recent_orders %}
+                <tr class="admin-order-row" data-order-id="{{ order.id }}">
+                    <td data-label="Order">#{{ order.id }}</td>
+                    <td data-label="Customer">{{ order.username }}</td>
+                    <td data-label="Date">{{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+                    <td data-label="Total" class="num">{{ order.total_amount|pkr }}</td>
+                    <td data-label="Status"><span class="order-status status-{{ order.status|lower }}">{{ order.status }}</span></td>
+                    <td data-label=""><a class="admin-order-view-link" href="{{ url_for('admin.admin_order_detail', order_id=order.id) }}">View</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
