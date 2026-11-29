@@ -1,0 +1,621 @@
+{
+  "info": {
+    "_postman_id": "5306d4f9-af42-4ae8-9001-4d63364aa03e",
+    "name": "Daraz Clone API",
+    "description": "SQE Assignment 3 Task 5 — API tests against the Daraz Clone REST endpoints. Covers GET/POST/PUT/DELETE, positive and negative cases, status-code and response-field assertions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Reset Session (logout)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set('is_logged_in', 'false');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            },
+            "description": "Starts from a known, anonymous state: logs out any session left over from an earlier run. (If nobody is logged in, the app redirects to the login page — also fine.)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Login Page (CSRF token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Login form contains a CSRF token\", () => {",
+                  "    const m = pm.response.text().match(/name=\"csrf_token\"[^>]*value=\"([^\"]+)\"/);",
+                  "    pm.expect(m, \"csrf_token input not found (already logged in?)\").to.not.be.null;",
+                  "    pm.environment.set('csrf_token', m[1]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Loads the login form and saves its CSRF token into {{csrf_token}}. /login is a normal web form protected by CSRF, so the login POST must send this token."
+          },
+          "response": []
+        },
+        {
+          "name": "Login as Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login succeeds (302 or 200)\", () => { pm.expect([200,302]).to.include(pm.response.code); });",
+                  "pm.test(\"Logged in as admin (navbar greeting present, no error)\", () => {",
+                  "    const body = pm.response.text();",
+                  "    pm.expect(body).to.include('id=\"user-greeting\"');",
+                  "    pm.expect(body).to.not.include('Invalid email or password.');",
+                  "});",
+                  "pm.environment.set('is_logged_in', 'true');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Logs in as the seeded admin (x-www-form-urlencoded: email, password, csrf_token). Postman stores the Flask session cookie automatically; the admin-only API calls that follow rely on it. A successful login answers 302 → / (Postman follows the redirect, so the final status is usually 200).",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{admin_email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_password}}",
+                  "type": "text"
+                },
+                {
+                  "key": "csrf_token",
+                  "value": "{{csrf_token}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Public Reads (no auth)",
+      "item": [
+        {
+          "name": "GET All Products — 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response has products array and count\", () => { const j = pm.response.json(); pm.expect(j).to.have.property('products').that.is.an('array'); pm.expect(j).to.have.property('count').that.is.a('number'); });",
+                  "pm.test(\"count matches the number of products\", () => { const j = pm.response.json(); pm.expect(j.count).to.equal(j.products.length); });",
+                  "pm.test(\"Each product has required fields\", () => { const j = pm.response.json(); if (j.products.length) { const p = j.products[0]; ['id','name','price','stock','category_id','category_name'].forEach(f => pm.expect(p).to.have.property(f)); } });",
+                  "pm.test(\"Response time is reasonable (<2000 ms)\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.environment.set('first_product_id', pm.response.json().products[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "Lists every product. Public, read-only endpoint (also the JMeter load-test target)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Product by ID — 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Returns a single product object\", () => { const j = pm.response.json(); pm.expect(j).to.have.property('product').that.is.an('object'); pm.expect(j.product).to.have.property('id'); });",
+                  "pm.test(\"Product id matches request\", () => { pm.expect(String(pm.response.json().product.id)).to.equal(pm.environment.get('first_product_id') + ''); });",
+                  "pm.test(\"Prices are strings with 2 decimals\", () => { const p = pm.response.json().product; pm.expect(p.price).to.match(/^\\d+\\.\\d{2}$/); pm.expect(p.effective_price).to.match(/^\\d+\\.\\d{2}$/); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products/{{first_product_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{first_product_id}}"
+              ]
+            },
+            "description": "Fetches the product whose id was saved by the previous request."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Nonexistent Product — 404 (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Error message present\", () => { const j = pm.response.json(); pm.expect(j).to.have.property('error'); pm.expect(j.error).to.match(/not found/i); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products/999999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "999999"
+              ]
+            },
+            "description": "Negative case: an id that doesn't exist must return 404 with an error message."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin Writes",
+      "item": [
+        {
+          "name": "Logout (become anonymous)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Now logged out (Login link visible)\", () => pm.expect(pm.response.text()).to.include('id=\"login-link\"'));",
+                  "pm.environment.set('is_logged_in', 'false');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            },
+            "description": "Ends the admin session so the next request is genuinely anonymous. (Used instead of clearing the cookie jar from a script, which the Postman app only allows after allow-listing the domain.)"
+          },
+          "response": []
+        },
+        {
+          "name": "POST Create Product (as anonymous) — 401 (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Error says auth required\", () => pm.expect(pm.response.json().error).to.match(/auth(entication)? required/i));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "Negative case: creating a product without logging in must be refused with 401.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Unauthorized Test Product\",\n  \"description\": \"Should not be created\",\n  \"price\": 1000,\n  \"stock\": 5,\n  \"category_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Login Page again (CSRF token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Login form contains a CSRF token\", () => {",
+                  "    const m = pm.response.text().match(/name=\"csrf_token\"[^>]*value=\"([^\"]+)\"/);",
+                  "    pm.expect(m, \"csrf_token input not found (already logged in?)\").to.not.be.null;",
+                  "    pm.environment.set('csrf_token', m[1]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Loads the login form and saves its CSRF token into {{csrf_token}}. /login is a normal web form protected by CSRF, so the login POST must send this token."
+          },
+          "response": []
+        },
+        {
+          "name": "Re-Login as Admin (after 401 test)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login succeeds (302 or 200)\", () => { pm.expect([200,302]).to.include(pm.response.code); });",
+                  "pm.test(\"Logged in as admin (navbar greeting present, no error)\", () => {",
+                  "    const body = pm.response.text();",
+                  "    pm.expect(body).to.include('id=\"user-greeting\"');",
+                  "    pm.expect(body).to.not.include('Invalid email or password.');",
+                  "});",
+                  "pm.environment.set('is_logged_in', 'true');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Logs the admin back in so the rest of the collection can run top to bottom.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{admin_email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_password}}",
+                  "type": "text"
+                },
+                {
+                  "key": "csrf_token",
+                  "value": "{{csrf_token}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Create Product (as admin) — 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Returns created product with id\", () => { const j = pm.response.json(); pm.expect(j).to.have.property('product').that.is.an('object'); pm.expect(j.product).to.have.property('id').that.is.a('number'); });",
+                  "pm.test(\"Success message present\", () => pm.expect(pm.response.json()).to.have.property('message').that.includes('created'));",
+                  "pm.test(\"Stored values match the request\", () => { const p = pm.response.json().product; pm.expect(p.name).to.equal('Postman Test Product'); pm.expect(p.price).to.equal('2500.00'); pm.expect(p.discount_price).to.equal('2000.00'); pm.expect(p.stock).to.equal(15); pm.expect(p.category_name).to.equal('Electronics'); });",
+                  "pm.environment.set('created_product_id', pm.response.json().product.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "Creates a product as the admin. Saves its id into {{created_product_id}} for the PUT/DELETE requests.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Test Product\",\n  \"description\": \"Created via Postman during SQE Task 5 execution.\",\n  \"price\": 2500.0,\n  \"discount_price\": 2000.0,\n  \"stock\": 15,\n  \"category_id\": 1,\n  \"image\": \"/static/images/product1.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Create Product — Validation Failure — 400 (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Validation details returned\", () => { const j = pm.response.json(); pm.expect(j).to.have.property('error'); pm.expect(j).to.have.property('details').that.is.an('object'); });",
+                  "pm.test(\"Details mention name and price\", () => { const d = pm.response.json().details; pm.expect(Object.keys(d).join(',')).to.match(/name|price/i); pm.expect(d).to.have.property('name'); pm.expect(d).to.have.property('price'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "Negative case: missing name and a negative price must be refused with 400 and per-field details.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Missing name and negative price\",\n  \"price\": -100,\n  \"stock\": 5,\n  \"category_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Update Product — 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Updated fields reflect in response\", () => { const p = pm.response.json().product; pm.expect(Number(p.price)).to.equal(2800); pm.expect(p.stock).to.equal(30); });",
+                  "pm.test(\"Fields not sent are unchanged\", () => { const p = pm.response.json().product; pm.expect(p.name).to.equal('Postman Test Product'); pm.expect(p.discount_price).to.equal('2000.00'); });",
+                  "pm.test(\"Success message mentions updated\", () => pm.expect(pm.response.json().message.toLowerCase()).to.include('updated'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/products/{{created_product_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{created_product_id}}"
+              ]
+            },
+            "description": "Partial update: only price and stock are sent; everything else must stay unchanged.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 2800,\n  \"stock\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE Product — 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Success message mentions deleted\", () => pm.expect(pm.response.json().message.toLowerCase()).to.include('deleted'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products/{{created_product_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{created_product_id}}"
+              ]
+            },
+            "description": "Deletes the product created above (it was never ordered, so deletion is allowed)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Verification",
+      "item": [
+        {
+          "name": "GET Deleted Product — 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Error confirms not found\", () => pm.expect(pm.response.json().error).to.match(/not found/i));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/products/{{created_product_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{created_product_id}}"
+              ]
+            },
+            "description": "Confirms the DELETE really removed the product."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
