@@ -51,3 +51,6 @@ testing/task-3-execution/execution-results.json
 testing/task-3-execution/logs/
 testing/task-5-postman/results/newman-report.html
 testing/task-6-jmeter/results/*.jtl
+
+# Personal local-only backup of the long-form testing report — never commit
+testing/task-8-report/final-testing-report-full-local.pdf
