@@ -20,6 +20,49 @@ A full-stack e-commerce web application inspired by Daraz Pakistan, built with F
 - **Info pages:** About, Careers, Blog, Sell With Us, Help Center, How to Buy, Returns & Refunds, Privacy Policy, Terms & Conditions, Shipping Policy and Customer Support, all linked from the footer
 - **Polish:** custom 404, 403 and 500 pages (JSON on `/api/*`), a mobile hamburger menu, and double-submit protection on every form
 
+## Software Quality Engineering Assignment 3
+
+### Overview
+
+This repository holds two things: the **Daraz Clone** web application described above, and the group's testing work for **SE3002 Software Quality Engineering, Assignment 3 (Practical Testing)**. The application code lives in `app/` and `database/`. Every testing deliverable lives in its own folder under `testing/`, one folder per assignment task. The testing work exercises the running application only; it doesn't change the application code.
+
+### Group members
+
+| Role | Name | Student ID |
+|------|------|------------|
+| Person A — Test Design Lead | Ahmad | 24P-3040 |
+| Person B — Code + Automation Lead, Repo Maintainer, Report Compiler | Ahmad Kazmi | 24P-3011 |
+| Person C — QA + Performance Lead | Muhammad Abdullah | 24P-3067 |
+
+### Testing deliverables folder structure
+
+```
+testing/
+├── task-1-blackbox/       Black-box test cases (12+ cases, 6 techniques)
+├── task-2-whitebox/       White-box analysis of validate_order (CFG, V(G), paths)
+├── task-3-execution/      Execution runner + report + defect reports
+├── task-4-selenium/       Selenium WebDriver (JavaScript) automation
+├── task-5-postman/        Postman collection + environment + Newman results
+├── task-6-jmeter/         JMeter .jmx test plans + results + comparison
+└── task-8-report/         Final consolidated testing report (PDF)
+```
+
+### How to run each testing task
+
+Start the application first (`python run.py`, see [Run](#run)) and keep it running in a separate terminal. Run every command below from the project root. Each task folder's own `README.md` has the full details.
+
+| Task | Tool | Prerequisites | Command |
+|------|------|---------------|---------|
+| Task 3 — Test execution | Python + `requests` | `pip install requests` in the virtual environment | `python testing/task-3-execution/runner.py` |
+| Task 4 — Selenium | Node.js 18+, Google Chrome | `cd testing/task-4-selenium` then `npm install` | `npm run test:all` (from `testing/task-4-selenium/`) |
+| Task 5 — API testing | Postman or Newman | `npm install -g newman newman-reporter-html` | `newman run testing/task-5-postman/Daraz_Clone_API.postman_collection.json -e testing/task-5-postman/Daraz_Clone_Local.postman_environment.json --reporters cli,html --reporter-html-export testing/task-5-postman/results/newman-report.html` |
+| Task 6 — Load testing (5 users) | Apache JMeter 5.6+ | JMeter's `bin` folder on your PATH | `jmeter -n -t testing/task-6-jmeter/products-api-5users.jmx -l testing/task-6-jmeter/results/results-5users.jtl -e -o testing/task-6-jmeter/results/html-5users` |
+| Task 6 — Load testing (20 users) | Apache JMeter 5.6+ | JMeter's `bin` folder on your PATH | `jmeter -n -t testing/task-6-jmeter/products-api-20users.jmx -l testing/task-6-jmeter/results/results-20users.jtl -e -o testing/task-6-jmeter/results/html-20users` |
+
+Before re-running JMeter, delete the old `.jtl` files and `html-*` folders in `testing/task-6-jmeter/results/`. JMeter refuses to write a report into a folder that isn't empty. Tasks 1 and 2 are written test designs and need nothing to run.
+
+See `GROUP_CONTRIBUTIONS.md` for the full task ownership breakdown.
+
 ## Tech Stack
 
 - **Frontend:** HTML5, CSS3 (hand-written, no frameworks), vanilla JavaScript (only the mobile menu toggle and the form loading state)
