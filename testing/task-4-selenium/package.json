@@ -1,0 +1,15 @@
+{
+  "name": "daraz-clone-selenium",
+  "version": "1.0.0",
+  "description": "Selenium WebDriver (JavaScript) automation for Daraz Clone — SQE Assignment 3, Task 4",
+  "private": true,
+  "scripts": {
+    "test:login": "node tests/test-login.js",
+    "test:cart": "node tests/test-cart.js",
+    "test:checkout": "node tests/test-checkout.js",
+    "test:all": "node tests/test-login.js && node tests/test-cart.js && node tests/test-checkout.js"
+  },
+  "dependencies": {
+    "selenium-webdriver": "^4.22.0"
+  }
+}
