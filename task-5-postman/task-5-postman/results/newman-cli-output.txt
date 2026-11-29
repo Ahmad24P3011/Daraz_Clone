@@ -1,0 +1,113 @@
+(node:28692) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+Daraz Clone API
+
+□ Auth
+└ Reset Session (logout)
+  GET http://localhost:5000/logout [200 OK, 7.47kB, 53ms]
+  √  Status is 200
+
+└ Get Login Page (CSRF token)
+  GET http://localhost:5000/login [200 OK, 7.12kB, 14ms]
+  √  Status is 200
+  √  Login form contains a CSRF token
+
+└ Login as Admin
+  POST http://localhost:5000/login [200 OK, 27.99kB, 404ms]
+  √  Login succeeds (302 or 200)
+  √  Logged in as admin (navbar greeting present, no error)
+
+□ Public Reads (no auth)
+└ GET All Products — 200
+  GET http://localhost:5000/api/products [200 OK, 5.77kB, 13ms]
+  √  Status is 200
+  √  Response has products array and count
+  √  count matches the number of products
+  √  Each product has required fields
+  √  Response time is reasonable (<2000 ms)
+
+└ GET Product by ID — 200
+  GET http://localhost:5000/api/products/1 [200 OK, 1kB, 8ms]
+  √  Status is 200
+  √  Returns a single product object
+  √  Product id matches request
+  √  Prices are strings with 2 decimals
+
+└ GET Nonexistent Product — 404 (negative)
+  GET http://localhost:5000/api/products/999999 [404 NOT FOUND, 587B, 11ms]
+  √  Status is 404
+  √  Error message present
+
+□ Admin Writes
+└ Logout (become anonymous)
+  GET http://localhost:5000/logout [200 OK, 27.47kB, 57ms]
+  √  Status is 200
+  √  Now logged out (Login link visible)
+
+└ POST Create Product (as anonymous) — 401 (negative)
+  POST http://localhost:5000/api/products [401 UNAUTHORIZED, 478B, 5ms]
+  √  Status is 401
+  √  Error says auth required
+
+└ Get Login Page again (CSRF token)
+  GET http://localhost:5000/login [200 OK, 7.37kB, 9ms]
+  √  Status is 200
+  √  Login form contains a CSRF token
+
+└ Re-Login as Admin (after 401 test)
+  POST http://localhost:5000/login [200 OK, 27.99kB, 351ms]
+  √  Login succeeds (302 or 200)
+  √  Logged in as admin (navbar greeting present, no error)
+
+└ POST Create Product (as admin) — 201
+  POST http://localhost:5000/api/products [201 CREATED, 977B, 67ms]
+  √  Status is 201
+  √  Returns created product with id
+  √  Success message present
+  √  Stored values match the request
+
+└ POST Create Product — Validation Failure — 400 (negative)
+  POST http://localhost:5000/api/products [400 BAD REQUEST, 688B, 13ms]
+  √  Status is 400
+  √  Validation details returned
+  √  Details mention name and price
+
+└ PUT Update Product — 200
+  PUT http://localhost:5000/api/products/13 [200 OK, 972B, 37ms]
+  √  Status is 200
+  √  Updated fields reflect in response
+  √  Fields not sent are unchanged
+  √  Success message mentions updated
+
+└ DELETE Product — 200
+  DELETE http://localhost:5000/api/products/13 [200 OK, 580B, 35ms]
+  √  Status is 200
+  √  Success message mentions deleted
+
+□ Verification
+└ GET Deleted Product — 404
+  GET http://localhost:5000/api/products/13 [404 NOT FOUND, 587B, 10ms]
+  √  Status is 404
+  √  Error confirms not found
+
+┌─────────────────────────┬───────────────────┬───────────────────┐
+│                         │          executed │            failed │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              iterations │                 1 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│                requests │                15 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│            test-scripts │                15 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│      prerequest-scripts │                 0 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              assertions │                39 │                 0 │
+├─────────────────────────┴───────────────────┴───────────────────┤
+│ total run duration: 2.3s                                        │
+├─────────────────────────────────────────────────────────────────┤
+│ total data received: 109.68kB (approx)                          │
+├─────────────────────────────────────────────────────────────────┤
+│ average response time: 72ms [min: 5ms, max: 404ms, s.d.: 121ms] │
+└─────────────────────────────────────────────────────────────────┘
