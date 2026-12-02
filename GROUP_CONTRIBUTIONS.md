@@ -43,5 +43,4 @@ Two repository-maintenance commits were made directly on `main` by Ahmad Kazmi a
 ## Communication
 The group coordinated via WhatsApp and in-person sessions throughout the assignment period.
 
-## Statement of integrity
-Each member contributed to the tasks listed above. The submitted work is the group's own, with appropriate use of AI assistance for code generation and documentation drafting consistent with course policy.
+
