@@ -1,0 +1,93 @@
+name: Task 4 - Selenium UI tests
+
+# Starts the app against a throw-away MariaDB, then runs the three Selenium scripts
+# (login, cart, checkout) in headless Chrome.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "database/**"
+      - "requirements.txt"
+      - "testing/task-4-selenium/**"
+      - ".github/workflows/task-4-selenium.yml"
+      - ".github/actions/start-daraz-app/**"
+  pull_request:
+    paths:
+      - "app/**"
+      - "database/**"
+      - "requirements.txt"
+      - "testing/task-4-selenium/**"
+      - ".github/workflows/task-4-selenium.yml"
+      - ".github/actions/start-daraz-app/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  selenium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      mariadb:
+        image: mariadb:10.4
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: daraz_clone
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      SECRET_KEY: ci-only-secret-key
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: daraz_clone
+      HEADLESS: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start Daraz Clone
+        uses: ./.github/actions/start-daraz-app
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: testing/task-4-selenium/package-lock.json
+
+      # Newer Ubuntu images restrict the Chrome sandbox; this lets headless Chrome start.
+      - name: Allow Chrome sandbox
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - name: Install Selenium
+        working-directory: testing/task-4-selenium
+        run: npm ci
+
+      - name: Run login, cart and checkout scripts
+        working-directory: testing/task-4-selenium
+        run: npm run test:all
+
+      - name: Upload screenshots and log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-evidence
+          path: |
+            testing/task-4-selenium/screenshots/
+            testing/task-4-selenium/logs/
+          if-no-files-found: warn
+
+      - name: Show the app log if something failed
+        if: failure()
+        run: cat app.log

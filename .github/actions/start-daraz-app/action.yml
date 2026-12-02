@@ -1,0 +1,41 @@
+name: Start Daraz Clone
+description: >
+  Install the Python dependencies, create the database tables from database/schema.sql,
+  seed the admin account and coupons, start the app on http://localhost:5000 and wait
+  until it answers. A MariaDB service container named in the calling workflow must
+  already be running on 127.0.0.1:3306 (root password "root", database "daraz_clone").
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+        cache: pip
+
+    - name: Install dependencies
+      shell: bash
+      run: pip install -r requirements.txt
+
+    - name: Create tables and seed data
+      shell: bash
+      run: |
+        mysql -h 127.0.0.1 -P 3306 -u root -proot daraz_clone < database/schema.sql
+        python database/seed_admin.py
+        python database/seed_coupons.py
+
+    - name: Start the app and wait for it
+      shell: bash
+      run: |
+        nohup python run.py > app.log 2>&1 &
+        for i in $(seq 1 30); do
+          if curl -fs http://localhost:5000/ > /dev/null; then
+            echo "App is up after $i attempt(s)"
+            exit 0
+          fi
+          sleep 2
+        done
+        echo "App did not start. Log:"
+        cat app.log
+        exit 1

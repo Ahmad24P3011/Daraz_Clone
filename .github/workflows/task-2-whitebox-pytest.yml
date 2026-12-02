@@ -1,0 +1,42 @@
+name: Task 2 - White-box tests (pytest)
+
+# Runs the 11 white-box test cases (TC-WB-001 to TC-WB-011) for validate_order().
+# The stock lookup is stubbed inside the tests, so no database is needed.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "requirements.txt"
+      - "testing/task-2-whitebox/**"
+      - ".github/workflows/task-2-whitebox-pytest.yml"
+  pull_request:
+    paths:
+      - "app/**"
+      - "requirements.txt"
+      - "testing/task-2-whitebox/**"
+      - ".github/workflows/task-2-whitebox-pytest.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  whitebox:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest coverage
+
+      - name: Run the 11 white-box tests with branch coverage
+        run: |
+          coverage run --branch --include="*/app/orders.py" -m pytest testing/task-2-whitebox/test_validate_order.py -v
+          coverage report -m --include="*/app/orders.py"

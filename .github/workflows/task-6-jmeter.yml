@@ -1,0 +1,77 @@
+name: Task 6 - Performance tests (JMeter)
+
+# Manual only (Actions tab -> Run workflow). A load test is slow and its numbers depend
+# on the runner, so it should not run on every push. It starts the app on the runner
+# itself and load-tests http://localhost:5000 only, the same as the local runs.
+# Results go to an artifact, so the committed results in testing/task-6-jmeter/results
+# are never overwritten.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  jmeter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      mariadb:
+        image: mariadb:10.4
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: daraz_clone
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      SECRET_KEY: ci-only-secret-key
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: daraz_clone
+      JMETER_VERSION: "5.6.3"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start Daraz Clone
+        uses: ./.github/actions/start-daraz-app
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install JMeter
+        run: |
+          curl -fsSL "https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz" -o jmeter.tgz
+          tar -xzf jmeter.tgz
+          echo "$PWD/apache-jmeter-${JMETER_VERSION}/bin" >> "$GITHUB_PATH"
+
+      - name: Run the 5-user test plan
+        run: |
+          mkdir -p jmeter-results
+          jmeter -n -t testing/task-6-jmeter/products-api-5users.jmx \
+            -l jmeter-results/results-5users.jtl -e -o jmeter-results/html-5users
+
+      - name: Run the 20-user test plan
+        run: |
+          jmeter -n -t testing/task-6-jmeter/products-api-20users.jmx \
+            -l jmeter-results/results-20users.jtl -e -o jmeter-results/html-20users
+
+      - name: Upload JMeter results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jmeter-results
+          path: jmeter-results/
+          if-no-files-found: warn

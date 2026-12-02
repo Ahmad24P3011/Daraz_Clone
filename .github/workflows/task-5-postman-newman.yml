@@ -1,0 +1,87 @@
+name: Task 5 - API tests (Postman / Newman)
+
+# Starts the app against a throw-away MariaDB, then runs the Postman collection with
+# Newman (15 requests, 39 assertions) and keeps the HTML report.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "database/**"
+      - "requirements.txt"
+      - "testing/task-5-postman/**"
+      - ".github/workflows/task-5-postman-newman.yml"
+      - ".github/actions/start-daraz-app/**"
+  pull_request:
+    paths:
+      - "app/**"
+      - "database/**"
+      - "requirements.txt"
+      - "testing/task-5-postman/**"
+      - ".github/workflows/task-5-postman-newman.yml"
+      - ".github/actions/start-daraz-app/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  newman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      mariadb:
+        image: mariadb:10.4
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: daraz_clone
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      SECRET_KEY: ci-only-secret-key
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: daraz_clone
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start Daraz Clone
+        uses: ./.github/actions/start-daraz-app
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Newman
+        run: npm install -g newman newman-reporter-html
+
+      - name: Run the Postman collection
+        run: |
+          mkdir -p newman-results
+          newman run testing/task-5-postman/Daraz_Clone_API.postman_collection.json \
+            -e testing/task-5-postman/Daraz_Clone_Local.postman_environment.json \
+            --reporters cli,html \
+            --reporter-html-export newman-results/newman-report.html
+
+      - name: Upload the Newman report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-report
+          path: newman-results/
+          if-no-files-found: warn
+
+      - name: Show the app log if something failed
+        if: failure()
+        run: cat app.log
