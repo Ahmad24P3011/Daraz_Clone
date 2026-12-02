@@ -1,0 +1,27 @@
+pytest results for test_validate_order.py (TC-WB-001 to TC-WB-011)
+
+============================= test session starts =============================
+platform win32 -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Ahmad Kazmi\Desktop\Daraz_Clone\daraz_clone\venv\Scripts\python.exe
+metadata: {'Python': '3.14.4', 'Platform': 'Windows-11-10.0.26300-SP0', 'Packages': {'pytest': '9.2.0', 'pluggy': '1.7.0'}, 'Plugins': {'html': '4.2.0', 'metadata': '3.1.1'}}
+rootdir: C:\Users\Ahmad Kazmi\Desktop\Daraz_Clone\daraz_clone\testing\task-2-whitebox
+plugins: html-4.2.0, metadata-3.1.1
+collecting ... collected 11 items
+
+test_validate_order.py::test_tc_wb_001_cart_is_none PASSED               [  9%]
+test_validate_order.py::test_tc_wb_002_cart_is_empty_list PASSED         [ 18%]
+test_validate_order.py::test_tc_wb_003_address_is_none PASSED            [ 27%]
+test_validate_order.py::test_tc_wb_004_address_is_whitespace_only PASSED [ 36%]
+test_validate_order.py::test_tc_wb_005_address_shorter_than_10_characters PASSED [ 45%]
+test_validate_order.py::test_tc_wb_006_all_validations_pass PASSED       [ 54%]
+test_validate_order.py::test_tc_wb_007_product_no_longer_exists PASSED   [ 63%]
+test_validate_order.py::test_tc_wb_008_product_is_out_of_stock PASSED    [ 72%]
+test_validate_order.py::test_tc_wb_009_quantity_more_than_stock PASSED   [ 81%]
+test_validate_order.py::test_tc_wb_010_two_items_only_the_second_fails PASSED [ 90%]
+test_validate_order.py::test_tc_wb_011_two_items_both_fail_and_errors_are_collected PASSED [100%]
+
+============================= 11 passed in 0.42s ==============================
+
+Coverage of validate_order() (app/orders.py lines 42-76), statements and branches:
+missing lines inside 42-76: none
+missing branches inside 42-76: none
+(whole file orders.py is only partly covered by design: these tests target validate_order only)
